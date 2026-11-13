@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Button, Spin, message } from 'antd';
+import { Button, message } from 'antd';
 import dayjs from 'dayjs';
+import { PanelRowsSkeleton } from '../feedback/PanelSkeletons';
 import Modal from '../modals/MobileModal';
 import {
   applyEventLinks,
@@ -104,9 +105,7 @@ const LinkInterviewsModal = ({ open, onClose, onLinked }: Props) => {
       }
     >
       {loading ? (
-        <div className="py-10 text-center">
-          <Spin />
-        </div>
+        <PanelRowsSkeleton rows={3} label="Loading suggestions" />
       ) : suggestions.length === 0 ? (
         <p className="py-8 text-center text-sm text-slate-400 dark:text-ink-500">
           Nothing to suggest. {unlinkedTotal} unlinked{' '}

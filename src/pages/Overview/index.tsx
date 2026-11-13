@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import dayjs from 'dayjs';
-import { Button, Skeleton } from 'antd';
+import { Button } from 'antd';
 import { ReloadOutlined, WarningOutlined } from '@ant-design/icons';
 import {
   getApplications,
@@ -13,6 +13,8 @@ import {
   getTasks,
   getUserSettings,
 } from '../../api';
+import { MetricCardsSkeleton } from '../../components/feedback/SkeletonLoader';
+import { PanelRowsSkeleton } from '../../components/feedback/PanelSkeletons';
 import ModeToggle from '../../components/inputs/ModeToggle';
 import { DEFAULT_APPLICATION_STAGES } from '../../constants/applicationStages';
 import type { ApplicationStage } from '../../constants/applicationStages';
@@ -209,10 +211,9 @@ export default function OverviewPage() {
       )}
 
       {loading ? (
-        <div className="space-y-5" role="status" aria-live="polite" aria-busy="true">
-          <span className="sr-only">Loading your Overview</span>
-          <Skeleton active paragraph={{ rows: 2 }} />
-          <Skeleton active paragraph={{ rows: 4 }} />
+        <div className="space-y-5">
+          <MetricCardsSkeleton count={4} label="Loading your Overview" />
+          <PanelRowsSkeleton rows={4} label="Loading your summaries" />
         </div>
       ) : view === 'today' ? (
         <TodayView {...data} prep={prep} />

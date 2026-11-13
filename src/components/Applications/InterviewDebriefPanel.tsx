@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Button, DatePicker, Input, Popconfirm, Rate, Select, Spin, message } from 'antd';
+import { Button, DatePicker, Input, Popconfirm, Rate, Select, message } from 'antd';
 import { DeleteOutlined, EditOutlined, PlusOutlined, SolutionOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import {
@@ -8,6 +8,7 @@ import {
   getInterviewDebriefs,
   updateInterviewDebrief,
 } from '../../api/career';
+import { PanelRowsSkeleton } from '../feedback/PanelSkeletons';
 import type { Event, InterviewDebrief } from '../../types';
 import { getEvents } from '../../api/availability';
 import { getApiErrorMessage } from '../../utils/apiError';
@@ -276,11 +277,9 @@ const InterviewDebriefPanel = ({ applicationId, appStages }: Props) => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16">
-          <Spin />
-        </div>
+        <PanelRowsSkeleton rows={3} label="Loading debriefs" />
       ) : (
-        <div className="space-y-2">
+        <div className="motion-fade-in space-y-2">
           {/* Prompted from the calendar: an interview that happened with nothing written. */}
           {editingId === null && awaitingDebrief.length > 0 && (
             <div className="rounded-xl border border-amber-200 dark:border-amber-500/25 bg-amber-50/60 dark:bg-amber-500/10 px-4 py-3">

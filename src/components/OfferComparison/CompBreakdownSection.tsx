@@ -1,19 +1,14 @@
 import { lazy, Suspense } from 'react';
 import type React from 'react';
 import { BarChartOutlined, UnorderedListOutlined } from '@ant-design/icons';
-import { Segmented, Spin } from 'antd';
+import { Segmented } from 'antd';
+import { ChartPanelSkeleton } from '../feedback/PanelSkeletons';
 import type { ScenarioRow } from '../../utils/OfferComparison/offerAdjustmentsTypes';
 import type { buildChartData } from '../../utils/OfferComparison/offerChartData';
 
 const OfferComparisonChart = lazy(() => import('./OfferComparisonChart'));
 const YearByYearSection = lazy(() => import('./YearByYearSection'));
 const Year1BreakdownList = lazy(() => import('./Year1BreakdownList'));
-
-const LazySectionFallback = () => (
-  <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-ink-900 shadow-sm">
-    <Spin size="large" />
-  </div>
-);
 
 type Props = {
   chartData: ReturnType<typeof buildChartData>;
@@ -81,7 +76,7 @@ const CompBreakdownSection = ({
             ]}
           />
         </div>
-        <Suspense fallback={<LazySectionFallback />}>
+        <Suspense fallback={<ChartPanelSkeleton />}>
           {compBreakdownView === 'year1' ? (
             compBreakdownDisplay === 'chart' ? (
               <OfferComparisonChart data={chartData} />

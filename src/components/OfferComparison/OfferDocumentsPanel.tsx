@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Spin, message } from 'antd';
+import { message } from 'antd';
 import { FileTextOutlined, PaperClipOutlined } from '@ant-design/icons';
+import { InlineLinesSkeleton } from '../feedback/PanelSkeletons';
 import { getDocuments } from '../../api/career';
 import UploadDocumentModal from '../Documents/UploadDocumentModal';
 import type { Document } from '../../types';
@@ -102,8 +103,8 @@ const OfferDocumentsPanel = ({
       </div>
 
       {loading ? (
-        <div className="py-3 text-center">
-          <Spin size="small" />
+        <div className="mt-2.5">
+          <InlineLinesSkeleton lines={2} label="Loading offer documents" />
         </div>
       ) : documents.length === 0 ? (
         // One quiet line: attaching a file is optional, so it should not shout.
@@ -112,7 +113,7 @@ const OfferDocumentsPanel = ({
           offer letter.
         </p>
       ) : (
-        <ul className="mt-2.5 space-y-1">
+        <ul className="motion-fade-in mt-2.5 space-y-1">
           {documents.map((doc) => (
             <li
               key={doc.id}

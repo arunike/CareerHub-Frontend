@@ -24,6 +24,7 @@ import PageShell from '../../components/layout/PageShell';
 import { getCurrentYear } from '../../utils/yearFilter';
 import RowActions from '../../components/actions/RowActions';
 import { PageState } from '../../components/feedback/PageState';
+import { TableSkeleton } from '../../components/feedback/SkeletonLoader';
 import { usePersistedState } from '../../hooks/usePersistedState';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getApiErrorMessage } from '../../utils/apiError';
@@ -431,7 +432,9 @@ const Documents: React.FC = () => {
           openVersionsModal={openVersionsModal}
           setCurrentPage={setCurrentPage}
         />
-      ) : filteredDocuments.length === 0 && !loading ? (
+      ) : loading && filteredDocuments.length === 0 ? (
+        <TableSkeleton />
+      ) : filteredDocuments.length === 0 ? (
         documentEmptyState
       ) : (
         <Card className="enterprise-table-shell">

@@ -20,7 +20,7 @@ export interface PageShellProps extends ToolbarProps {
 
 // One owner of page chrome: the header, the width and the vertical rhythm every page shares.
 const PageShell = ({ children, width = 'full', above, ...toolbar }: PageShellProps) => (
-  <div className={`space-y-6 ${WIDTH[width]}`.trim()}>
+  <div className={`motion-fade-in space-y-6 ${WIDTH[width]}`.trim()}>
     {above}
     <PageActionToolbar {...toolbar} />
     {children}

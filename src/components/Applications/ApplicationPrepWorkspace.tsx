@@ -1,5 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
-import { Button, List, Progress, Spin, Tag, Typography, message } from 'antd';
+import { Button, List, Progress, Tag, Typography, message } from 'antd';
 import {
   BulbOutlined,
   CheckCircleOutlined,
@@ -9,6 +9,7 @@ import {
   ReadOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
+import { PanelRowsSkeleton } from '../feedback/PanelSkeletons';
 import { downloadDocument, getApplicationPrepWorkspace } from '../../api';
 import type { AIArtifact, ApplicationPrepWorkspace as PrepWorkspace } from '../../api/career';
 import type { Document } from '../../types';
@@ -183,9 +184,9 @@ const ApplicationPrepWorkspace = ({ application, onGenerateCoverLetter }: Props)
 
   if (loading && !workspace) {
     return (
-      <div className="flex min-h-72 items-center justify-center">
+      <div className="min-h-72">
         {contextHolder}
-        <Spin />
+        <PanelRowsSkeleton rows={4} label="Loading prep workspace" />
       </div>
     );
   }

@@ -2,8 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
 import { buildEarningsReport } from '../../utils/Experience/earningsByYear';
 import { useLedgerEarnings } from '../../hooks/Income/useLedgerEarnings';
-import { buildInternshipParts } from '../../utils/Experience/internshipParts';
-import { Button, Typography, Upload } from 'antd';
+import { Button, Typography } from 'antd';
 import Modal from '../../components/modals/MobileModal';
 import { PlusOutlined, RobotOutlined, UserOutlined, InboxOutlined } from '@ant-design/icons';
 import { MetricCardsSkeleton, ListSkeleton } from '../../components/feedback/SkeletonLoader';
@@ -26,11 +25,6 @@ import { getExperienceCompensationSnapshot } from '../../utils/Experience/compen
 import { buildEquityVesting, grantSourceOf, lastDayOf } from '../../utils/Experience/equityVesting';
 import { splitEquityByVesting } from '../../utils/Experience/vestedEquity';
 import { payYearsOf } from '../../utils/Experience/payYears';
-import {
-  backfillStockPriceHistory,
-  getStockPriceHistory,
-  type PriceSeriesPeriod,
-} from '../../api/career/offers';
 import { toIsoDate } from '../../utils/localDay';
 import ExperienceAnalyticsPanels from '../../components/Experience/ExperienceAnalyticsPanels';
 import ExperienceGroupCard from '../../components/Experience/ExperienceGroupCard';
@@ -61,9 +55,11 @@ import {
 import { useExperienceCompSummaries } from '../../hooks/Experience/useExperienceCompSummaries';
 import { useExperienceMutations } from '../../hooks/Experience/useExperienceMutations';
 import { useExperienceDragOrder } from '../../hooks/Experience/useExperienceDragOrder';
+import RoleCompBreakdownModal from '../../components/Experience/RoleCompBreakdownModal';
+import OverallInternshipBreakdownModal from '../../components/Experience/OverallInternshipBreakdownModal';
+import ExperienceImportModal from '../../components/Experience/ExperienceImportModal';
 
 const { Text } = Typography;
-const { Dragger } = Upload;
 
 const ExperiencePage: React.FC = () => {
   const location = useLocation();
@@ -227,88 +223,6 @@ const ExperiencePage: React.FC = () => {
     : experiences;
 
   const compBreakdownSnapshot = compBreakdownExp ? getCompensationSnapshot(compBreakdownExp) : null;
-
-  // Fetched only when a breakdown is open, since the vesting popover is the one reader.
-  const [grantPriceHistory, setGrantPriceHistory] = useState<
-    Array<{ as_of: string; price: string }>
-  >([]);
-
-  const compBreakdownOffer = compBreakdownExp?.offer
-    ? (allOffers.find((o) => o.id === compBreakdownExp.offer) ?? null)
-    : null;
-
-  // Dated from the role's start date, which is the grant date the Income ledger falls back to.
-  const compBreakdownVesting = useMemo(() => {
-    if (!compBreakdownExp) return null;
-    const offer = compBreakdownExp.offer
-      ? allOffers.find((o) => o.id === compBreakdownExp.offer)
-      : null;
-    return buildEquityVesting(
-      grantSourceOf(compBreakdownExp, offer),
-      compBreakdownExp.start_date,
-      toIsoDate(new Date()),
-      stockPrices,
-      stockPriceDates,
-      lastDayOf(compBreakdownExp)
-    );
-  }, [allOffers, compBreakdownExp, stockPriceDates, stockPrices]);
-
-  const breakdownTicker = compBreakdownVesting?.plan?.ticker ?? null;
-  // Only the days the chart can plot, so a four-year grant is not capped by the endpoint's page.
-  const breakdownGrantDate = compBreakdownVesting?.plan?.grantDate ?? null;
-  useEffect(() => {
-    if (!breakdownTicker) {
-      setGrantPriceHistory([]);
-      return;
-    }
-    let cancelled = false;
-    getStockPriceHistory(breakdownTicker, breakdownGrantDate ?? undefined)
-      .then((res) => {
-        if (!cancelled) setGrantPriceHistory(res.data ?? []);
-      })
-      .catch(() => {
-        if (!cancelled) setGrantPriceHistory([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [breakdownGrantDate, breakdownTicker]);
-
-  const fillGrantPriceHistory = useCallback(
-    async (period: PriceSeriesPeriod) => {
-      if (!breakdownTicker) return 0;
-      const res = await backfillStockPriceHistory(breakdownTicker, period);
-      const failure = res.data.failed?.[0];
-      if (failure) throw new Error(failure.detail);
-      const reloaded = await getStockPriceHistory(breakdownTicker, breakdownGrantDate ?? undefined);
-      setGrantPriceHistory(reloaded.data ?? []);
-      return res.data.filled?.[0]?.added ?? 0;
-    },
-    [breakdownGrantDate, breakdownTicker]
-  );
-
-  // Internship pay splits by role the same way full-time pay does.
-  const internshipParts = useMemo(
-    () =>
-      buildInternshipParts(
-        experiences
-          .filter((exp) => exp.employment_type === 'internship')
-          .flatMap((exp) => {
-            const snapshot = getCompensationSnapshot(exp);
-            if (snapshot?.kind !== 'hourly') return [];
-            return [
-              {
-                key: String(exp.id),
-                company: exp.company || 'Role',
-                roleTitle: exp.title || '',
-                regularPay: snapshot.regularPay,
-                overtimePay: snapshot.overtimePay,
-              },
-            ];
-          })
-      ),
-    [experiences, getCompensationSnapshot]
-  );
 
   // Rates cannot be summed across years; what was actually earned in each one can.
   const fullTimeEarnings = useMemo(
@@ -535,52 +449,19 @@ const ExperiencePage: React.FC = () => {
       )}
 
       {compBreakdownExp && compBreakdownSnapshot && (
-        <CompensationBreakdownModal
-          open={!!compBreakdownExp}
+        <RoleCompBreakdownModal
+          exp={compBreakdownExp}
+          snapshot={compBreakdownSnapshot}
+          allOffers={allOffers}
+          stockPrices={stockPrices}
+          stockPriceDates={stockPriceDates}
           onClose={() => setCompBreakdownExp(null)}
-          companyName={compBreakdownExp.company}
-          roleTitle={compBreakdownExp.title}
-          onEdit={
-            compBreakdownExp.employment_type === 'internship' || compBreakdownExp.is_locked
-              ? undefined
-              : handleEditFromCompBreakdown
-          }
-          editLabel="Edit role"
-          hourlyStartDate={compBreakdownExp.start_date}
-          hourlyEndDate={compBreakdownExp.end_date}
-          hourlyIsCurrent={compBreakdownExp.is_current}
-          onSaveHourlyInputs={
-            compBreakdownExp.employment_type === 'internship' && !compBreakdownExp.is_locked
-              ? handleSaveInternshipCompInputs
-              : undefined
-          }
-          openSchedulePhases={() => {
-            setSchedulePhasesExp(compBreakdownExp);
-          }}
-          equityVesting={compBreakdownVesting}
-          grantPriceHistory={grantPriceHistory}
-          onFillGrantPriceHistory={fillGrantPriceHistory}
-          onSaveVestDates={compBreakdownExp.is_locked ? undefined : handleSaveVestDates}
-          vestDatesLockedReason={
-            compBreakdownExp.is_locked
-              ? 'This role is locked, so its vest dates cannot be moved. Unlock it on the role card to record the dates payroll used.'
-              : undefined
-          }
-          roleLastDay={lastDayOf(compBreakdownExp)}
-          grantStoppedOn={compBreakdownOffer?.equity_vesting_stopped_on ?? null}
-          onSaveVestingStopped={compBreakdownExp.is_locked ? undefined : handleSaveVestingStopped}
-          vestingStoppedLockedReason={
-            compBreakdownExp.is_locked
-              ? 'This role is locked, so the day its grant stopped vesting cannot be changed. Unlock it on the role card to record a leaving date.'
-              : undefined
-          }
-          onSaveGrantPrices={compBreakdownExp.is_locked ? undefined : handleSaveGrantPrices}
-          grantPricesLockedReason={
-            compBreakdownExp.is_locked
-              ? 'This role is locked, so its prices cannot be changed. Unlock it on the role card to record a buyback price.'
-              : undefined
-          }
-          {...compBreakdownSnapshot}
+          onEdit={handleEditFromCompBreakdown}
+          openSchedulePhases={() => setSchedulePhasesExp(compBreakdownExp)}
+          onSaveHourlyInputs={handleSaveInternshipCompInputs}
+          onSaveVestDates={handleSaveVestDates}
+          onSaveVestingStopped={handleSaveVestingStopped}
+          onSaveGrantPrices={handleSaveGrantPrices}
         />
       )}
 
@@ -608,47 +489,15 @@ const ExperiencePage: React.FC = () => {
         />
       )}
 
-      {overallInternshipBreakdownOpen &&
-        internshipCompSummary.trackedRoleCount > 0 &&
-        (() => {
-          const aggHours = internshipCompSnapshots.reduce((sum, s) => sum + s.estimatedHours, 0);
-          const aggOTHours = internshipCompSnapshots.reduce((sum, s) => sum + s.overtimeHours, 0);
-          return (
-            <CompensationBreakdownModal
-              open={overallInternshipBreakdownOpen}
-              onClose={() => setOverallInternshipBreakdownOpen(false)}
-              titleText="Overall Internship Earnings Breakdown"
-              contextLabel={`Across ${internshipCompSummary.trackedRoleCount} internship role${internshipCompSummary.trackedRoleCount !== 1 ? 's' : ''}`}
-              totalLabel="Combined Internship Earnings"
-              totalHint="Sum of all tracked internship earnings across roles."
-              kind="hourly"
-              overallInternship={{
-                parts: internshipParts,
-                roleCount: internshipCompSummary.trackedRoleCount,
-                hours: aggHours,
-              }}
-              total={internshipCompSummary.total}
-              regularPay={internshipCompSummary.regularPay}
-              overtimePay={internshipCompSummary.overtimePay}
-              estimatedHours={aggHours}
-              hourlyRate={aggHours > 0 ? internshipCompSummary.total / aggHours : 0}
-              hoursPerDay={8}
-              workingDaysPerWeek={5}
-              totalHoursWorked={null}
-              overtimeHours={aggOTHours}
-              overtimeRate={null}
-              overtimeMultiplier={1.5}
-              effectiveOvertimeRate={0}
-              autoCalculatedHours={aggHours}
-              weekdaysWorked={0}
-              calculationMode="manual_hours"
-              dateRangeLabel={`${internshipCompSnapshots.length} roles combined`}
-              totalEarningsOverride={null}
-              isMultiPhase={false}
-              hourlyDisplayMode="aggregate"
-            />
-          );
-        })()}
+      {overallInternshipBreakdownOpen && internshipCompSummary.trackedRoleCount > 0 && (
+        <OverallInternshipBreakdownModal
+          experiences={experiences}
+          getCompensationSnapshot={getCompensationSnapshot}
+          summary={internshipCompSummary}
+          snapshots={internshipCompSnapshots}
+          onClose={() => setOverallInternshipBreakdownOpen(false)}
+        />
+      )}
 
       <ExperienceModal
         open={modalOpen}
@@ -668,26 +517,11 @@ const ExperiencePage: React.FC = () => {
         onClose={() => setPromotionReviewExp(null)}
       />
 
-      <Modal
-        title="Import Experiences"
+      <ExperienceImportModal
         open={isImportModalOpen}
-        onCancel={() => setIsImportModalOpen(false)}
-        footer={null}
-        destroyOnClose
-      >
-        <Dragger {...importProps}>
-          <p className="ant-upload-drag-icon">
-            <InboxOutlined />
-          </p>
-          <p className="ant-upload-text">
-            Click or drag an export file here to import everything back
-          </p>
-          <p className="ant-upload-hint">
-            Supports JSON, CSV, and XLSX. JSON is best for the most complete round-trip, including
-            logos, linked offer snapshots, team history, and schedule phases.
-          </p>
-        </Dragger>
-      </Modal>
+        onClose={() => setIsImportModalOpen(false)}
+        importProps={importProps}
+      />
     </PageShell>
   );
 };

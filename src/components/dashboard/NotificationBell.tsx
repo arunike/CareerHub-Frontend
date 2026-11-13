@@ -7,6 +7,7 @@ import {
   getTasks,
   updateTask,
 } from '../../api';
+import { InlineLinesSkeleton } from '../feedback/PanelSkeletons';
 import { getOffers } from '../../api/career';
 import { getUserSettings } from '../../api/availability';
 import {
@@ -34,7 +35,7 @@ import {
   mergeDeadlines,
   type DeadlineItem,
 } from './notificationDeadlines';
-import { Button, Spin, message, notification } from 'antd';
+import { Button, message, notification } from 'antd';
 import { countdownLabel } from '../../utils/eventReminders';
 import { type OfferDeadlineSource } from '../../utils/offerDeadline';
 import DueSoonSection from './DueSoonSection';
@@ -428,9 +429,8 @@ const NotificationBell: React.FC<NotificationBellProps> = ({ placement = 'bottom
 
           <div className="max-h-75 overflow-y-auto">
             {loading ? (
-              <div className="flex items-center justify-center gap-2 p-6 text-xs text-slate-400 dark:text-ink-500">
-                <Spin size="small" />
-                Checking your calendar…
+              <div className="p-4">
+                <InlineLinesSkeleton lines={3} label="Checking your calendar" />
               </div>
             ) : totalNotifications === 0 ? (
               <div className="p-8 text-center">

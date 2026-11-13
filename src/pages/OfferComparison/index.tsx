@@ -1,10 +1,11 @@
+import { ChartPanelSkeleton } from '../../components/feedback/PanelSkeletons';
 import { normalizeBenefitItem } from '../../utils/OfferComparison/benefitItem';
 import { lazy, Suspense, useState, useEffect, useCallback, useMemo } from 'react';
 import { updateApplication } from '../../api';
 import { PlusOutlined } from '@ant-design/icons';
 import PageShell from '../../components/layout/PageShell';
 import { getCurrentYear } from '../../utils/yearFilter';
-import { Button, message, Select, Spin } from 'antd';
+import { Button, message, Select } from 'antd';
 import { useOfferAdjustmentsPersistence } from '../../hooks/OfferComparison/useOfferAdjustmentsPersistence';
 import { usePersistedState } from '../../hooks/usePersistedState';
 import CareerTransitionAdvisor from '../../components/OfferComparison/CareerTransitionAdvisor';
@@ -34,12 +35,6 @@ import OfferModalStack from '../../components/OfferComparison/OfferModalStack';
 
 const CompensationSimulator = lazy(
   () => import('../../components/OfferComparison/CompensationSimulator')
-);
-
-const LazySectionFallback = () => (
-  <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-ink-900 shadow-sm">
-    <Spin size="large" />
-  </div>
 );
 
 const OfferComparison = () => {
@@ -472,7 +467,7 @@ const OfferComparison = () => {
         currentJobName={currentJobName}
       />
 
-      <Suspense fallback={<LazySectionFallback />}>
+      <Suspense fallback={<ChartPanelSkeleton />}>
         <CompensationSimulator scenarioRows={displayScenarioRows} />
       </Suspense>
 

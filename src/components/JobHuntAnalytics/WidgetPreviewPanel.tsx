@@ -1,5 +1,4 @@
 import type React from 'react';
-import { Spin } from 'antd';
 import {
   ResponsiveContainer,
   PieChart,
@@ -11,6 +10,7 @@ import {
   YAxis,
   Bar,
 } from 'recharts';
+import { ChartSkeleton } from '../feedback/PanelSkeletons';
 import type { VisualConfig, FilterRule } from '../../lib/visualWidgetQuery';
 import { COLORS, COLOR_THEMES, type ValidationResult } from './widgetFieldOptions';
 
@@ -40,17 +40,13 @@ const WidgetPreviewPanel = ({
         <span className="text-xs font-bold text-slate-400 dark:text-ink-500 uppercase tracking-wider">
           Live Preview
         </span>
-        {loadingData && <Spin size="small" />}
       </div>
 
       {/* Live widget renderer */}
       <div className="flex min-h-[200px] w-full items-center justify-center rounded-2xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-200/50 dark:bg-ink-800/50 p-3 shadow-inner sm:min-h-[250px] sm:p-4">
         {loadingData ? (
-          <div className="text-center space-y-2">
-            <Spin size="default" />
-            <p className="text-xs text-slate-400 dark:text-ink-500 font-medium">
-              Syncing live dashboard data...
-            </p>
+          <div className="w-full">
+            <ChartSkeleton label="Syncing live dashboard data" />
           </div>
         ) : currentPreviewData ? (
           <div className="w-full">

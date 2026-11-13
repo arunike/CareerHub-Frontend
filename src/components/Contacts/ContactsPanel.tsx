@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Popconfirm, Spin, Tag, message } from 'antd';
+import { Button, Popconfirm, Tag, message } from 'antd';
 import { DeleteOutlined, EditOutlined, PlusOutlined, UserOutlined } from '@ant-design/icons';
+import { PanelRowsSkeleton } from '../feedback/PanelSkeletons';
 import { deleteContact, getContacts } from '../../api/career';
 import type { ApplicationContact } from '../../types';
 import ContactEditorModal from './ContactEditorModal';
@@ -78,11 +79,9 @@ const ContactsPanel = ({ applicationId, experienceId, description }: Props) => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16">
-          <Spin />
-        </div>
+        <PanelRowsSkeleton rows={3} label="Loading contacts" />
       ) : (
-        <div className="space-y-2">
+        <div className="motion-fade-in space-y-2">
           {contacts.length === 0 && (
             <div className="rounded-xl border border-dashed border-slate-200 dark:border-white/[0.08] px-4 py-10 text-center">
               <UserOutlined className="text-lg text-slate-300 dark:text-ink-600" />

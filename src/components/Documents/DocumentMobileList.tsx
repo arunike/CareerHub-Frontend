@@ -4,6 +4,7 @@ import { Button, Card, Pagination, Tag } from 'antd';
 import { LockOutlined } from '@ant-design/icons';
 import type { Document } from '../../types';
 import RowActions from '../actions/RowActions';
+import { SkeletonBlock } from '../feedback/SkeletonLoader';
 
 type Props = {
   DOCUMENT_PAGE_SIZE: any;
@@ -40,16 +41,23 @@ const DocumentMobileList = ({
 }: Props) => (
   <div className="space-y-3">
     {loading ? (
-      <Card className="enterprise-card">
-        <div className="space-y-3 py-3">
-          <div className="h-4 w-6/12 rounded-full bg-slate-100 dark:bg-ink-800" />
-          <div className="h-3 w-9/12 rounded-full bg-slate-100 dark:bg-ink-800" />
-          <div className="grid grid-cols-2 gap-2 pt-2">
-            <div className="h-10 rounded-xl bg-slate-100 dark:bg-ink-800" />
-            <div className="h-10 rounded-xl bg-slate-100 dark:bg-ink-800" />
-          </div>
+      <div role="status" aria-live="polite" aria-busy="true">
+        <span className="sr-only">Loading documents</span>
+        <div className="motion-stagger space-y-3">
+          {Array.from({ length: 3 }).map((_, idx) => (
+            <Card key={idx} className="enterprise-card">
+              <div className="space-y-3 py-3">
+                <SkeletonBlock width="50%" height="1rem" />
+                <SkeletonBlock width="75%" height="0.75rem" className="opacity-60" />
+                <div className="grid grid-cols-2 gap-2 pt-2">
+                  <SkeletonBlock width="100%" height="2.5rem" className="rounded-xl" />
+                  <SkeletonBlock width="100%" height="2.5rem" className="rounded-xl" />
+                </div>
+              </div>
+            </Card>
+          ))}
         </div>
-      </Card>
+      </div>
     ) : filteredDocuments.length === 0 ? (
       documentEmptyState
     ) : (

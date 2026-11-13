@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Select, Spin, message } from 'antd';
+import { Button, Select, message } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import {
   createApplicationTimelineEntry,
@@ -7,6 +7,7 @@ import {
   getApplicationTimeline,
   updateApplicationTimelineEntry,
 } from '../../api';
+import { PanelRowsSkeleton } from '../feedback/PanelSkeletons';
 import type { ApplicationTimelineEntry, ApplicationTimelineStage } from '../../types';
 import type { CareerApplication } from '../../types/application';
 import { compareTimelineStages } from '../../utils/Applications/applicationTimelineUtils';
@@ -309,9 +310,7 @@ const ApplicationTimelinePanel = ({ application, appStages = [] }: Props) => {
       )}
 
       {loading ? (
-        <div className="flex justify-center py-16">
-          <Spin />
-        </div>
+        <PanelRowsSkeleton rows={4} label="Loading timeline" />
       ) : activeStages.length === 0 ? (
         <div className="flex flex-col items-center py-14 text-slate-400 dark:text-ink-500">
           <div className="mb-1 text-sm font-medium">No stages recorded yet</div>
