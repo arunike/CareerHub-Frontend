@@ -264,6 +264,11 @@ Six tabs, each a set of section cards with a global Save.
 - **clsx** — Conditional className management
 - **Lucide React** — Icon library
 
+### Motion & loading states
+
+- **Motion utilities** — `motion-fade-in` (opacity only, safe above a sticky child), `motion-rise-in` and `motion-stagger` (rise, 45ms apart per child, capped at the 8th) in `index.css`. `PageShell` fades every page in on mount, and collection grids stagger.
+- **Skeletons** — `feedback/SkeletonLoader` holds the route-level page shapes used by `RouteFallback`, and `feedback/PanelSkeletons` the in-page ones (`PanelRowsSkeleton`, `InlineLinesSkeleton`, `ChartSkeleton`, `ChartPanelSkeleton`). Panels load into a shaped skeleton, not a spinner.
+
 ### Module layout
 
 No file should pass ~600 lines (see `AGENTS.md`). Recent splits worth knowing about:
