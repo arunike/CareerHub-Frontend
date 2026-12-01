@@ -23,6 +23,10 @@ export const SEGMENTS = [
 // The same formatter under the name eight Experience files already import.
 export const fmtMoney = moneyUpToCents;
 
+// emerald-600 is 3.52:1 on a slate-50 block in light mode, so a gain climbs a step there.
+export const changeTone = (up: boolean) =>
+  up ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300';
+
 export const fmtNumber = (value: number) =>
   value.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 

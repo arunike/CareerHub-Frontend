@@ -81,6 +81,7 @@ const Availability = () => {
     isEventFormOpen,
     setIsEventFormOpen,
     editingEventId,
+    editingEvent,
     spanEditDays,
     onSpanScopeChange,
     showRecurrenceModal,
@@ -372,6 +373,8 @@ const Availability = () => {
       <EventEditorModal
         open={isEventFormOpen}
         editingId={editingEventId}
+        event={editingEvent}
+        onDelete={handleCalendarEventDelete}
         form={eventForm}
         spanDays={spanEditDays}
         onScopeChange={onSpanScopeChange}

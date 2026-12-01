@@ -392,8 +392,9 @@ const LayoutInner = ({ children }: { children: React.ReactNode }) => {
           tabIndex={-1}
           style={{ margin: 0, overflow: 'initial', position: 'relative' }}
         >
+          {/* Two gutters, not four: 24 and 28 only showed up as the same page looking indented differently. */}
           <div
-            className={`enterprise-page mx-auto w-full max-w-[1560px] p-4 md:p-6 lg:p-7 xl:p-8 ${!screens.lg ? 'pb-[8.5rem]' : ''}`}
+            className={`enterprise-page mx-auto w-full max-w-[1560px] p-4 md:p-8 ${!screens.lg ? 'pb-[8.5rem]' : ''}`}
           >
             {children}
           </div>

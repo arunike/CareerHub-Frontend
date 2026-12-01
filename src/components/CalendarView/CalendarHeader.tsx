@@ -10,6 +10,7 @@ import {
 } from '../../utils/holidayTabColors';
 import SegmentedToggle from '../inputs/SegmentedToggle';
 import { useIsMobile } from '../../hooks/useIsMobile';
+import { useHorizontalOverflow } from '../../hooks/useHorizontalOverflow';
 import { UNTABBED_KEY } from '../../utils/TimeOff/ptoTabs';
 import type { PtoTabPolicy } from '../../utils/TimeOff/ptoTabs';
 import type { CalendarFilters, CalendarViewMode } from './types';
@@ -69,6 +70,14 @@ const CalendarHeader = ({
     } ${loading ? 'cursor-not-allowed opacity-60' : ''}`;
 
   const isMobile = useIsMobile();
+  // Re-measured when chips are added or removed, which changes the row's width without resizing it.
+  const {
+    ref: legendRef,
+    fadeStart: legendFadeStart,
+    fadeEnd: legendFadeEnd,
+  } = useHorizontalOverflow<HTMLDivElement>(
+    `${categories.length}:${holidayTabs.length}:${hasUncategorizedEvents}`
+  );
 
   // Kept open-aware so the phone's kebab can report its state, and so only one panel is ever open.
   const [openOptionsTab, setOpenOptionsTab] = useState<string | null>(null);
@@ -188,8 +197,13 @@ const CalendarHeader = ({
           <div className="shrink-0 xl:hidden">{navCluster}</div>
         </div>
 
-        {/* One scrolling line at every width: wrapping pushed the grid down a row as tabs were added. */}
-        <div className="calendar-legend-scroll -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 xl:col-start-1 xl:row-start-2">
+        {/* Its own full-width row: sharing one with the controls made its length a per-page accident. */}
+        <div
+          ref={legendRef}
+          data-fade-start={legendFadeStart || undefined}
+          data-fade-end={legendFadeEnd || undefined}
+          className="calendar-legend-scroll -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 xl:col-span-2 xl:col-start-1 xl:row-start-2"
+        >
           {categories.map((category) => {
             const categoryColor = getEventCategoryColor(category);
             const active = filters.eventCategoryIds.has(category.id);
@@ -302,7 +316,7 @@ const CalendarHeader = ({
       </div>
 
       <div className="flex flex-col gap-2 sm:items-end xl:contents">
-        {/* Shares the view-mode line; three right-hand rows left a dead gap down the middle. */}
+        {/* Every right-hand control on one line, so the row below it is free to run full width. */}
         <div className="calendar-header-controls flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end xl:col-start-2 xl:row-start-1">
           {pageControls}
           <div className="scrollbar-none -mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
@@ -317,10 +331,7 @@ const CalendarHeader = ({
               }))}
             />
           </div>
-        </div>
-
-        <div className="hidden xl:col-start-2 xl:row-start-2 xl:flex xl:justify-end">
-          {navCluster}
+          <div className="hidden xl:flex">{navCluster}</div>
         </div>
       </div>
     </div>

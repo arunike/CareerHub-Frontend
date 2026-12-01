@@ -1,6 +1,6 @@
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useMemo } from 'react';
 import type { ReactNode } from 'react';
-import { ConfigProvider, theme as antdTheme } from 'antd';
+import { ConfigProvider, theme as antdTheme, type ThemeConfig } from 'antd';
 import { APP_DARK_MODE_ENABLED } from '../../theme/preference';
 import { useTheme } from '../../theme/ThemeProvider';
 
@@ -121,22 +121,28 @@ const CareerHubThemeProvider = ({ children }: { children: ReactNode }) => {
   // Clamped until every page carries dark styling: antd would invert against light markup.
   const isDark = APP_DARK_MODE_ENABLED && resolved === 'dark';
 
+  const themeConfig = useMemo<ThemeConfig>(
+    () => ({
+      ...CAREERHUB_THEME,
+      algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+      token: { ...CAREERHUB_THEME.token, ...(isDark ? DARK_SURFACE : LIGHT_SURFACE) },
+    }),
+    [isDark]
+  );
+
   // Antd portals to body, so the flag lives on the root rather than on a wrapper.
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
   }, [isDark]);
 
-  return (
-    <ConfigProvider
-      theme={{
-        ...CAREERHUB_THEME,
-        algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
-        token: { ...CAREERHUB_THEME.token, ...(isDark ? DARK_SURFACE : LIGHT_SURFACE) },
-      }}
-    >
-      {children}
-    </ConfigProvider>
-  );
+  // Modal.confirm and the other static dialogs render outside this tree, so they get the theme here.
+  useLayoutEffect(() => {
+    ConfigProvider.config({
+      holderRender: (children) => <ConfigProvider theme={themeConfig}>{children}</ConfigProvider>,
+    });
+  }, [themeConfig]);
+
+  return <ConfigProvider theme={themeConfig}>{children}</ConfigProvider>;
 };
 
 export default CareerHubThemeProvider;

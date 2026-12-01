@@ -37,6 +37,8 @@ export const useHolidayEvents = ({
   const [viewingEvent, setViewingEvent] = useState<Event | null>(null);
   const [isEventFormOpen, setIsEventFormOpen] = useState(false);
   const [editingEventId, setEditingEventId] = useState<number | null>(null);
+  // The event itself, since deleting one occurrence of a series needs its date, not just its id.
+  const [editingEvent, setEditingEvent] = useState<Event | null>(null);
   const [showRecurrenceModal, setShowRecurrenceModal] = useState(false);
   const [recurrenceRule, setRecurrenceRule] = useState<RecurrenceRule | null>(null);
   const [newCategoryName, setNewCategoryName] = useState('');
@@ -71,6 +73,7 @@ export const useHolidayEvents = ({
 
     setViewingEvent(null);
     setEditingEventId(null);
+    setEditingEvent(null);
     setRecurrenceRule(null);
     setLocationType('virtual');
     setIsEventFormOpen(true);
@@ -87,6 +90,7 @@ export const useHolidayEvents = ({
   const handleEventEdit = (event: Event) => {
     setViewingEvent(null);
     setEditingEventId(event.id);
+    setEditingEvent(event);
     setIsEventFormOpen(true);
     setRecurrenceRule((event.recurrence_rule as RecurrenceRule) || null);
     setLocationType(event.location_type || 'virtual');
@@ -169,6 +173,7 @@ export const useHolidayEvents = ({
     isEventFormOpen,
     setIsEventFormOpen,
     editingEventId,
+    editingEvent,
     setEditingEventId,
     showRecurrenceModal,
     setShowRecurrenceModal,

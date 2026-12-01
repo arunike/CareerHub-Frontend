@@ -1,11 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
+import { usePersistedYearFilter } from '../../hooks/usePersistedYearFilter';
 import { Tabs, Space, Form, Input, Switch, Typography, message } from 'antd';
 import Modal from '../../components/modals/MobileModal';
 import { deleteHoliday } from '../../api';
 import PageShell from '../../components/layout/PageShell';
 import CalendarWorkspace from '../../components/CalendarView/CalendarWorkspace';
 import RecurrenceModal from '../../components/modals/RecurrenceModal';
-import { getCurrentYear } from '../../utils/yearFilter';
 import HolidayAddForm from '../../components/Holidays/HolidayAddForm';
 import { useHolidayEvents } from '../../hooks/Holidays/useHolidayEvents';
 import { useHolidaySelection } from '../../hooks/Holidays/useHolidaySelection';
@@ -23,7 +23,6 @@ import { ptoTabPolicyOf, UNTABBED_KEY } from '../../utils/TimeOff/ptoTabs';
 import { usePtoTabCounting } from '../../hooks/Holidays/usePtoTabCounting';
 import HolidayListCard from '../../components/Holidays/HolidayListCard';
 import { useCalendarContentView } from '../../hooks/useCalendarContentView';
-import { usePersistedState } from '../../hooks/usePersistedState';
 import {
   OBSERVED_HOLIDAY_LABEL,
   UNTABBED_HOLIDAY_LABEL,
@@ -56,14 +55,7 @@ const Holidays = () => {
 
   const [sortBy, setSortBy] = useState<'date' | 'name'>('date');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
-  const [selectedYear, setSelectedYear] = usePersistedState<number | 'all'>(
-    'holidaysSelectedYear',
-    getCurrentYear(),
-    {
-      serialize: (value) => value.toString(),
-      deserialize: (raw) => (raw === 'all' ? 'all' : parseInt(raw)),
-    }
-  );
+  const [selectedYear, setSelectedYear] = usePersistedYearFilter('holidaysSelectedYear', 'all');
   const [contentView, setContentView] = useCalendarContentView('holidaysContentView');
 
   const [isRangeMode, setIsRangeMode] = useState(false);
@@ -144,6 +136,7 @@ const Holidays = () => {
     isEventFormOpen,
     setIsEventFormOpen,
     editingEventId,
+    editingEvent,
     showRecurrenceModal,
     setShowRecurrenceModal,
     recurrenceRule,
@@ -469,6 +462,8 @@ const Holidays = () => {
         <EventEditorModal
           open={isEventFormOpen}
           editingId={editingEventId}
+          event={editingEvent}
+          onDelete={handleCalendarEventDelete}
           form={eventForm}
           spanDays={spanEditDays}
           onScopeChange={onSpanScopeChange}

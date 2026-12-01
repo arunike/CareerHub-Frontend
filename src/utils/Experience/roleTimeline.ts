@@ -134,6 +134,8 @@ export interface TimelineMark {
   fraction: number;
   // Read beside the dial, since a phone cannot hover to find out what it counts.
   tenure: string;
+  // The exact count, since a rounded "1 yr 8 mos" hides up to a month either way; null before day one.
+  dayCount: string | null;
   title: string;
 }
 
@@ -152,6 +154,7 @@ export const timelineMarkFor = (span: GroupSpan, now: Dayjs = dayjs()): Timeline
     years,
     fraction: Math.min(1, Math.max(0, through)),
     tenure,
+    dayCount: days > 0 ? `${days.toLocaleString('en-US')} day${days === 1 ? '' : 's'}` : null,
     title: `${tenure} here, from ${start.format('MMMM D, YYYY')}`,
   };
 };

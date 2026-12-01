@@ -243,6 +243,25 @@ export const buildEquityVesting = (
 export const retainedGrant = (plan: EquityVestingPlan) =>
   Math.max(0, plan.totalGrant - plan.forfeited);
 
+// With no stop date, the question is what leaving today would cost, so every unvested vest is at risk.
+export const leavingOutcome = (plan: EquityVestingPlan) => {
+  if (plan.lastDay) {
+    return {
+      ifLeftToday: false,
+      kept: retainedGrant(plan),
+      forfeited: plan.forfeited,
+      forfeitedVests: plan.forfeitedVests,
+    };
+  }
+  const atRisk = plan.vests.filter((vest) => !vest.vested);
+  return {
+    ifLeftToday: true,
+    kept: plan.vestedToDate,
+    forfeited: atRisk.reduce((sum, vest) => sum + vest.value, 0),
+    forfeitedVests: atRisk,
+  };
+};
+
 export const isRepriced = (plan: EquityVestingPlan) =>
   plan.currentPrice != null && plan.priceRatio !== 1;
 

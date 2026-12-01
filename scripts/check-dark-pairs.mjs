@@ -46,21 +46,34 @@ const checkTokens = (css) => {
   const hexOf = (name) => css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
   for (const tier of TEXT_TIERS) {
     const ink = hexOf(`color-${tier}`);
-    if (!ink) { found.push(`index.css: --color-${tier} is not a hex token`); continue; }
+    if (!ink) {
+      found.push(`index.css: --color-${tier} is not a hex token`);
+      continue;
+    }
     for (const surface of DARK_SURFACES) {
       const base = hexOf(`color-${surface}`);
       const ratio = contrast(ink, base);
-      if (ratio < AA) found.push(`index.css: ${tier} on ${surface} is ${ratio.toFixed(2)}:1, under ${AA}`);
+      if (ratio < AA)
+        found.push(`index.css: ${tier} on ${surface} is ${ratio.toFixed(2)}:1, under ${AA}`);
     }
   }
   // Scoped to the declaring block, since '@custom-variant dark' names the dark selector on line 3.
   const inBlock = (selector) =>
-    css.match(new RegExp(`${selector}\\s*\\{[^}]*--careerhub-placeholder:\\s*(#[0-9a-fA-F]{6})`))?.[1];
-  const pairs = [[inBlock(':root'), '#ffffff', 'light'], [inBlock("\\[data-theme='dark'\\]"), hexOf('color-ink-900'), 'dark']];
+    css.match(
+      new RegExp(`${selector}\\s*\\{[^}]*--careerhub-placeholder:\\s*(#[0-9a-fA-F]{6})`)
+    )?.[1];
+  const pairs = [
+    [inBlock(':root'), '#ffffff', 'light'],
+    [inBlock("\\[data-theme='dark'\\]"), hexOf('color-ink-900'), 'dark'],
+  ];
   for (const [ink, base, theme] of pairs) {
-    if (!ink) { found.push(`index.css: no placeholder token for ${theme}`); continue; }
+    if (!ink) {
+      found.push(`index.css: no placeholder token for ${theme}`);
+      continue;
+    }
     const ratio = contrast(ink, base);
-    if (ratio < AA) found.push(`index.css: the ${theme} placeholder is ${ratio.toFixed(2)}:1, under ${AA}`);
+    if (ratio < AA)
+      found.push(`index.css: the ${theme} placeholder is ${ratio.toFixed(2)}:1, under ${AA}`);
   }
   return found;
 };
@@ -98,7 +111,9 @@ const loadPalette = async (appCss) => {
     throw new Error(`cannot read ${themePath}; Tailwind moved its palette and this check is blind`);
   }
   const palette = { white: '#ffffff', black: '#000000' };
-  for (const [, name, value] of `${theme}\n${appCss}`.matchAll(/--color-([a-z0-9-]+):\s*([^;]+);/g)) {
+  for (const [, name, value] of `${theme}\n${appCss}`.matchAll(
+    /--color-([a-z0-9-]+):\s*([^;]+);/g
+  )) {
     const ok = value.match(/oklch\(\s*([\d.]+)%\s+([\d.]+)\s+([\d.]+)/);
     if (ok) palette[name] = oklchToHex(Number(ok[1]) / 100, Number(ok[2]), Number(ok[3]));
     else {
@@ -136,8 +151,19 @@ const checkMarks = (source, where, tokens) => {
     const line = source.slice(0, tag.index).split('\n').length;
     for (const chunk of attrs.split(/['"`]/)) {
       for (const kind of ['bg', 'border']) {
-        const lit = [...chunk.matchAll(new RegExp(`(?<![a-z0-9:-])!?${kind}-([a-z]+-\\d+|white|black)(/\\[?[\\d.]+\\]?)?\\b`, 'g'))];
-        const dim = [...chunk.matchAll(new RegExp(`dark:!?${kind}-([a-z]+-\\d+|white|black)(/\\[?[\\d.]+\\]?)?\\b`, 'g'))];
+        const lit = [
+          ...chunk.matchAll(
+            new RegExp(
+              `(?<![a-z0-9:-])!?${kind}-([a-z]+-\\d+|white|black)(/\\[?[\\d.]+\\]?)?\\b`,
+              'g'
+            )
+          ),
+        ];
+        const dim = [
+          ...chunk.matchAll(
+            new RegExp(`dark:!?${kind}-([a-z]+-\\d+|white|black)(/\\[?[\\d.]+\\]?)?\\b`, 'g')
+          ),
+        ];
         // Only an unambiguous one-to-one pair can be compared; a branch set cannot.
         if (lit.length !== 1 || dim.length !== 1) continue;
         const lightHex = tokens(lit[0][1]);
@@ -149,7 +175,9 @@ const checkMarks = (source, where, tokens) => {
         const light = contrast(onLight, WHITE);
         const dark = contrast(onDark, base);
         if (dark < MARK_FLOOR && dark < light - PARITY) {
-          found.push(`${where}:${line}: '${dim[0][0]}' reads ${dark.toFixed(2)}:1 in dark, under ${MARK_FLOOR}:1, against ${light.toFixed(2)}:1 for '${lit[0][0]}' in light`);
+          found.push(
+            `${where}:${line}: '${dim[0][0]}' reads ${dark.toFixed(2)}:1 in dark, under ${MARK_FLOOR}:1, against ${light.toFixed(2)}:1 for '${lit[0][0]}' in light`
+          );
         }
       }
     }
@@ -183,7 +211,7 @@ const checkHardCodedFills = (css) => {
     // A class inside `:not()` is what the rule excludes, not what it targets, and the dark
     // answer is routinely written with a different exclusion.
     const classesOf = (text) =>
-      new Set((text.replace(/:not\([^)]*\)/g, '').match(/\.[A-Za-z][\w-]*/g) ?? []));
+      new Set(text.replace(/:not\([^)]*\)/g, '').match(/\.[A-Za-z][\w-]*/g) ?? []);
     const used = classesOf(selector);
     if (used.size === 0) continue;
     const answered = darkSelectors.some((dark) => {
@@ -218,15 +246,19 @@ for (const file of files) {
     // Two class strings on one line are unrelated, so a pair in one cannot answer the other.
     for (const chunk of line.split(/['"`]/)) {
       for (const state of STATES) {
+        // An arbitrary prefix such as [@media(hover:hover)]: emits later, so the answer must share it.
         const utility = new RegExp(
-          `(?<![a-z0-9:-])${state}:(!?)(bg|text)-([a-z]+(?:-\\d+)?)(?:/\\[?[\\d.]+\\]?)?`,
+          `(?<![a-z0-9:\\]-])((?:\\[[^\\]\\s]+\\]:)*)${state}:(!?)(bg|text)-([a-z]+(?:-\\d+)?)(?:/\\[?[\\d.]+\\]?)?`,
           'g'
         );
         for (const found of chunk.matchAll(utility)) {
-          const [, , property, token] = found;
+          const [, prefix, , property, token] = found;
           if (property === 'bg' ? !TINT.test(token) : !INK.test(token)) continue;
-          if (new RegExp(`dark:${state}:!?${property}-`).test(chunk)) continue;
-          problems.push(`${where}:${index + 1}: '${found[0]}' has no dark:${state}:${property}- answer`);
+          const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          if (new RegExp(`${escaped}dark:${state}:!?${property}-`).test(chunk)) continue;
+          problems.push(
+            `${where}:${index + 1}: '${found[0]}' has no dark:${state}:${property}- answer`
+          );
         }
       }
     }

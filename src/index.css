@@ -172,25 +172,23 @@ textarea::placeholder {
   display: none;
 }
 
-@media (min-width: 640px) {
-  .calendar-legend-scroll {
-    scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
-  }
+/* A mask fades the chips themselves, so it needs no colour to match the surface in either theme. */
+.calendar-legend-scroll[data-fade-end] {
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
 
-  .calendar-legend-scroll::-webkit-scrollbar {
-    display: block;
-    height: 6px;
-  }
+.calendar-legend-scroll[data-fade-start] {
+  mask-image: linear-gradient(to right, transparent, #000 40px);
+}
 
-  .calendar-legend-scroll::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 999px;
-  }
-
-  .calendar-legend-scroll::-webkit-scrollbar-track {
-    background: transparent;
-  }
+.calendar-legend-scroll[data-fade-start][data-fade-end] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 40px,
+    #000 calc(100% - 40px),
+    transparent
+  );
 }
 
 /* Shared state transitions */
@@ -2315,14 +2313,6 @@ summary,
 }
 
 [data-theme='dark'] .ledger-table .ant-table-body::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
-}
-
-[data-theme='dark'] .calendar-legend-scroll {
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
-}
-
-[data-theme='dark'] .calendar-legend-scroll::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.18);
 }
 

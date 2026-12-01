@@ -1,4 +1,5 @@
 import { ChartPanelSkeleton } from '../../components/feedback/PanelSkeletons';
+import { usePersistedYearFilter } from '../../hooks/usePersistedYearFilter';
 import { normalizeBenefitItem } from '../../utils/OfferComparison/benefitItem';
 import { lazy, Suspense, useState, useEffect, useCallback, useMemo } from 'react';
 import { updateApplication } from '../../api';
@@ -48,13 +49,9 @@ const OfferComparison = () => {
 
   const [isChartExpanded, setIsChartExpanded] = useState(true);
 
-  const [selectedYear, setSelectedYear] = usePersistedState<number | 'all'>(
+  const [selectedYear, setSelectedYear] = usePersistedYearFilter(
     'offersSelectedYear',
-    getCurrentYear(),
-    {
-      serialize: (value) => value.toString(),
-      deserialize: (raw) => (raw === 'all' ? 'all' : parseInt(raw)),
-    }
+    getCurrentYear()
   );
   const [statusFilter, setStatusFilter] = usePersistedState<OfferStatusFilter>(
     'offerComparisonStatusFilter',

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { usePersistedYearFilter } from '../../hooks/usePersistedYearFilter';
 import { Typography, Space, Form, Input, Select, message, Button, Grid } from 'antd';
 import Modal from '../../components/modals/MobileModal';
 import { LinkOutlined, PlusOutlined } from '@ant-design/icons';
@@ -26,7 +27,6 @@ import { useEventForm } from '../../hooks/Events/useEventForm';
 import { useEventMutations } from '../../hooks/Events/useEventMutations';
 import EventEditorModal from '../../components/Events/EventEditorModal';
 import EventViewModal from '../../components/Events/EventViewModal';
-import { getCurrentYear } from '../../utils/yearFilter';
 import { useCalendarContentView } from '../../hooks/useCalendarContentView';
 import { usePersistedState } from '../../hooks/usePersistedState';
 import { TIMEZONE_OPTIONS, getBrowserTimeZone, normalizeTimeZone } from '../../lib/timezones';
@@ -61,14 +61,7 @@ const Events = () => {
       deserialize: (raw) => normalizeTimeZone(raw),
     }
   );
-  const [selectedYear, setSelectedYear] = usePersistedState<number | 'all'>(
-    'eventsSelectedYear',
-    getCurrentYear(),
-    {
-      serialize: (value) => value.toString(),
-      deserialize: (raw) => (raw === 'all' ? 'all' : parseInt(raw)),
-    }
-  );
+  const [selectedYear, setSelectedYear] = usePersistedYearFilter('eventsSelectedYear', 'all');
 
   // How the next save applies to a multi-day span, and which day was clicked.
   const [viewingEvent, setViewingEvent] = useState<Event | null>(null);
@@ -174,6 +167,7 @@ const Events = () => {
     isFormOpen,
     setIsFormOpen,
     editingId,
+    editingEvent,
     showRecurrenceModal,
     setShowRecurrenceModal,
     recurrenceRule,
@@ -430,6 +424,8 @@ const Events = () => {
       <EventEditorModal
         open={isFormOpen}
         editingId={editingId}
+        event={editingEvent}
+        onDelete={handleDelete}
         form={form}
         spanDays={spanEditDays}
         onScopeChange={onSpanScopeChange}

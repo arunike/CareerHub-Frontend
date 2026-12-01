@@ -1,4 +1,5 @@
 import { useLoadStatus } from '../../hooks/useLoadStatus';
+import { usePersistedYearFilter } from '../../hooks/usePersistedYearFilter';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, Card, Form, Grid, Input, Select, Table, Tag, message } from 'antd';
 import Modal from '../../components/modals/MobileModal';
@@ -25,7 +26,6 @@ import { getCurrentYear } from '../../utils/yearFilter';
 import RowActions from '../../components/actions/RowActions';
 import { PageState } from '../../components/feedback/PageState';
 import { TableSkeleton } from '../../components/feedback/SkeletonLoader';
-import { usePersistedState } from '../../hooks/usePersistedState';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { SCROLL_TO_FIRST_ERROR } from '../../constants/formDefaults';
@@ -68,13 +68,9 @@ const Documents: React.FC = () => {
   const [versionList, setVersionList] = useState<Document[]>([]);
   const [newVersionFile, setNewVersionFile] = useState<File | null>(null);
   const [form] = Form.useForm();
-  const [selectedYear, setSelectedYear] = usePersistedState<number | 'all'>(
+  const [selectedYear, setSelectedYear] = usePersistedYearFilter(
     'documentsSelectedYear',
-    getCurrentYear(),
-    {
-      serialize: (value) => value.toString(),
-      deserialize: (raw) => (raw === 'all' ? 'all' : parseInt(raw, 10)),
-    }
+    getCurrentYear()
   );
 
   const fetchDocuments = useCallback(

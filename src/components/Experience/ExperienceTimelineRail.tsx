@@ -135,11 +135,6 @@ export const TimelineRailDesktop = ({
     <div className="relative z-10" title={mark?.title}>
       {avatar}
     </div>
-    {/* Connector into the card: the 24px column gap. */}
-    <div
-      className="absolute left-full top-[25px] h-0.5 w-5 bg-gradient-to-r from-slate-300 dark:from-ink-700 to-transparent"
-      aria-hidden
-    />
     {mark && (
       <span
         className="relative z-10 flex flex-col items-center gap-0.5 rounded bg-white/90 px-1 dark:bg-ink-900/90"
@@ -153,6 +148,11 @@ export const TimelineRailDesktop = ({
         <span className="whitespace-nowrap text-[10px] tabular-nums text-slate-400 dark:text-ink-500">
           {mark.tenure}
         </span>
+        {mark.dayCount && (
+          <span className="whitespace-nowrap text-[10px] tabular-nums text-slate-400 dark:text-ink-500">
+            {mark.dayCount}
+          </span>
+        )}
       </span>
     )}
   </div>
@@ -180,7 +180,6 @@ export const TimelineRailMobile = ({
         isCurrent ? 'border-blue-500 dark:border-blue-400' : 'border-slate-500 dark:border-ink-500'
       }`}
     />
-    <div className="absolute left-1/2 top-[24px] h-0.5 w-3.5 bg-gradient-to-r from-slate-300 dark:from-ink-700 to-transparent" />
   </div>
 );
 

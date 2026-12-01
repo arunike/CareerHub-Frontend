@@ -24,6 +24,7 @@ const RoleMetaRow = ({
   hourlyRate,
   onOpenBreakdown,
   describedRole,
+  showLength = true,
 }: {
   dates: RoleDateLabel;
   location?: string | null;
@@ -34,8 +35,12 @@ const RoleMetaRow = ({
   hourlyRate?: number | string | null;
   onOpenBreakdown: () => void;
   describedRole: string;
+  // Off where the desktop rail prints this role's length; the phone rail is a bare dot, so it stays there.
+  showLength?: boolean;
 }) => {
   const isInternship = employmentType === 'internship';
+  // A role yet to start says when it starts, which the rail does not.
+  const lengthOnRail = !showLength && !dates.notStarted;
   const hourly = comp?.kind === 'hourly' ? comp : null;
   const salary = comp?.kind === 'salary' ? comp : null;
   const payYears = payYearsOf(salary?.ledgerYears, salary?.earningsYears);
@@ -97,8 +102,12 @@ const RoleMetaRow = ({
           </span>
           {dates.detail && (
             <>
-              <Dot className="hidden sm:inline" />
-              <span className="tabular-nums text-slate-400 dark:text-ink-500">{dates.detail}</span>
+              <Dot className={`hidden sm:inline ${lengthOnRail ? 'md:hidden' : ''}`} />
+              <span
+                className={`tabular-nums text-slate-400 dark:text-ink-500 ${lengthOnRail ? 'md:hidden' : ''}`}
+              >
+                {dates.detail}
+              </span>
             </>
           )}
         </span>

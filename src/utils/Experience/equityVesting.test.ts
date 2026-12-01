@@ -3,6 +3,7 @@ import {
   buildEquityVesting,
   grantSourceOf,
   lastDayOf,
+  leavingOutcome,
   retainedGrant,
   vestingCadenceLabel,
   vestingStoppedOn,
@@ -286,5 +287,31 @@ describe('a role that records equity with no offer linked', () => {
     expect(buildEquityVesting(grantSourceOf({}, null), GRANT_DATE, TODAY).reason).toMatch(
       /No equity is recorded on this role/
     );
+  });
+});
+
+describe('leavingOutcome', () => {
+  it('counts every unvested vest as lost while the grant is still vesting', () => {
+    const insideCliff = buildEquityVesting(grant(), '2026-07-01', '2026-10-01').plan!;
+    expect(leavingOutcome(insideCliff)).toMatchObject({
+      ifLeftToday: true,
+      kept: 0,
+      forfeited: 200000,
+    });
+    expect(leavingOutcome(insideCliff).forfeitedVests).toHaveLength(13);
+  });
+
+  it('keeps what has vested and loses the rest past the cliff', () => {
+    const plan = buildEquityVesting(grant(), GRANT_DATE, TODAY).plan!;
+    expect(leavingOutcome(plan)).toMatchObject({ kept: 62500, forfeited: 137500 });
+  });
+
+  it('reads the recorded stop date once there is one', () => {
+    const plan = buildEquityVesting(grant(), GRANT_DATE, TODAY, {}, {}, '2026-11-01').plan!;
+    expect(leavingOutcome(plan)).toMatchObject({
+      ifLeftToday: false,
+      kept: retainedGrant(plan),
+      forfeited: 137500,
+    });
   });
 });

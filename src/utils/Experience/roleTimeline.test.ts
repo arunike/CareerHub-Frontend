@@ -38,6 +38,12 @@ describe('timelineMarkFor', () => {
       NOW
     );
 
+  it('states the exact number of days beside the rounded tenure', () => {
+    expect(span('2025-07-01', '2026-07-01')?.dayCount).toBe('365 days');
+    expect(span('2022-06-06', '2026-10-01')?.dayCount).toBe('1,578 days');
+    expect(span('2026-11-01', null, true)?.dayCount).toBeNull();
+  });
+
   it('names the month the role started, not just its year', () => {
     expect(span('2025-07-01', null, true)?.label).toBe('Jul 2025');
     expect(span('2026-01-02', null, true)?.label).toBe('Jan 2026');

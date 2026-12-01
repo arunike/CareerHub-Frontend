@@ -36,6 +36,8 @@ export const useEventForm = ({
   const navigate = useNavigate();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+  // The event itself, since deleting one occurrence of a series needs its date, not just its id.
+  const [editingEvent, setEditingEvent] = useState<Event | null>(null);
   const [showRecurrenceModal, setShowRecurrenceModal] = useState(false);
   const [recurrenceRule, setRecurrenceRule] = useState<RecurrenceRule | null>(null);
   const [newCategoryName, setNewCategoryName] = useState('');
@@ -47,6 +49,7 @@ export const useEventForm = ({
     (dateArg?: Date) => {
       const date = dateArg instanceof Date ? dateArg : undefined;
       setEditingId(null);
+      setEditingEvent(null);
       setRecurrenceRule(null);
       setLocationType('virtual');
       setIsFormOpen(true);
@@ -113,6 +116,7 @@ export const useEventForm = ({
 
   const openEditForm = (event: Event, dayOverride?: string) => {
     setEditingId(event.id);
+    setEditingEvent(event);
     setIsFormOpen(true);
     setRecurrenceRule(event.recurrence_rule as RecurrenceRule);
     setLocationType(event.location_type);
@@ -138,6 +142,7 @@ export const useEventForm = ({
 
   const handleDuplicate = (event: Event) => {
     setEditingId(null);
+    setEditingEvent(null);
     setIsFormOpen(true);
     setRecurrenceRule(event.recurrence_rule as RecurrenceRule);
     setLocationType(event.location_type);
@@ -223,6 +228,7 @@ export const useEventForm = ({
     isFormOpen,
     setIsFormOpen,
     editingId,
+    editingEvent,
     setEditingId,
     spanEditDays,
     onSpanScopeChange: onScopeChange,

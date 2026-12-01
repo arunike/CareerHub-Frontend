@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SEGMENTS, fmtMoney } from '../../utils/Experience/compensationBreakdownFormat';
+import { SEGMENTS, changeTone, fmtMoney } from '../../utils/Experience/compensationBreakdownFormat';
 import { PayPie, PayStackedBar, shadesFor } from './PayChart';
 import { EditNotice } from './breakdownRows';
 import type { YearEarnings } from '../../utils/Income/raiseSchedule';
@@ -24,10 +24,6 @@ import type { PricePoint } from '../../utils/OfferComparison/equityPricing';
 import dayjs from 'dayjs';
 
 const round = (value: number) => Math.round(value);
-
-// emerald-600 is 3.52:1 on this block in light mode, so a gain climbs a step there.
-const changeTone = (up: boolean) =>
-  up ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300';
 
 // A grant counts on its vest date, so what is waiting is shown as a countdown, outside every total.
 const UnvestedEquityShadow = ({

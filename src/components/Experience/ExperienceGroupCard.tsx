@@ -148,6 +148,7 @@ const ExperienceGroupCard = ({
             </div>
             <RoleMetaRow
               dates={formatDuration(exp)}
+              showLength={false}
               location={exp.location}
               teamChip={exp.employment_type === 'internship' ? getLatestTeam(exp)?.name : null}
               comp={comp}

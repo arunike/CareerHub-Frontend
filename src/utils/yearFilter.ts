@@ -36,3 +36,25 @@ export const filterByYear = <T extends Record<string, any>>(
 export const getCurrentYear = (): number => {
   return new Date().getFullYear();
 };
+
+export type YearSelection = number | 'all';
+
+// Saved in place of the year itself, so a filter left on this year moves on with the calendar.
+const CURRENT_YEAR_TOKEN = 'current';
+
+export const yearSelectionToStored = (
+  value: YearSelection,
+  currentYear = getCurrentYear()
+): string => (value === currentYear ? CURRENT_YEAR_TOKEN : String(value));
+
+// A bare year equal to this one was saved before the token existed, and reads as following the calendar.
+export const yearSelectionFromStored = (
+  raw: string,
+  fallback: YearSelection,
+  currentYear = getCurrentYear()
+): YearSelection => {
+  if (raw === 'all') return 'all';
+  if (raw === CURRENT_YEAR_TOKEN) return currentYear;
+  const year = Number(raw);
+  return Number.isInteger(year) && year > 0 ? year : fallback;
+};

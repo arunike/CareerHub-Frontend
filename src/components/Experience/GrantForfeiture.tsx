@@ -2,7 +2,7 @@ import { useState } from 'react';
 import dayjs from 'dayjs';
 import { Button, DatePicker } from 'antd';
 import { fmtMoney } from '../../utils/Experience/compensationBreakdownFormat';
-import { retainedGrant, type EquityVestingPlan } from '../../utils/Experience/equityVesting';
+import { leavingOutcome, type EquityVestingPlan } from '../../utils/Experience/equityVesting';
 
 const dateLabel = (iso: string) => dayjs(iso).format('MMM D, YYYY');
 
@@ -40,7 +40,7 @@ export const GrantForfeiture = ({
   lockedReason?: string;
 }) => {
   const [saving, setSaving] = useState(false);
-  const kept = retainedGrant(plan);
+  const { ifLeftToday, kept, forfeited, forfeitedVests } = leavingOutcome(plan);
 
   const save = async (stoppedOn: string | null) => {
     if (!onSave) return;
@@ -91,17 +91,17 @@ export const GrantForfeiture = ({
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <Figure label="Kept" value={fmtMoney(kept)} />
+        <Figure label={ifLeftToday ? 'Kept if you left today' : 'Kept'} value={fmtMoney(kept)} />
         <Figure
-          label="Forfeited"
-          value={fmtMoney(plan.forfeited)}
-          tone={plan.forfeited > 0 ? 'text-amber-700 dark:text-amber-300' : undefined}
+          label={ifLeftToday ? 'Forfeited if you left today' : 'Forfeited'}
+          value={fmtMoney(forfeited)}
+          tone={forfeited > 0 ? 'text-amber-700 dark:text-amber-300' : undefined}
         />
       </div>
 
-      {plan.forfeitedVests.length > 0 && (
+      {forfeitedVests.length > 0 && (
         <div className="mt-2 max-h-[150px] divide-y divide-slate-200/70 overflow-y-auto pr-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar]:w-1.5 dark:divide-white/[0.08] dark:[&::-webkit-scrollbar-thumb]:bg-ink-700">
-          {plan.forfeitedVests.map((vest) => (
+          {forfeitedVests.map((vest) => (
             <div
               key={vest.monthsFromGrant}
               className="flex items-center justify-between gap-2 py-1 text-xs"
@@ -123,17 +123,26 @@ export const GrantForfeiture = ({
       )}
 
       <p className="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-ink-400">
-        {!onSave
-          ? (lockedReason ?? 'The day a grant stopped vesting is recorded on the linked offer.')
-          : plan.forfeited > 0
-            ? `Every vest after this day is dropped from the chart, the schedule and the pay totals. ${
-                ownDate
-                  ? 'This date is recorded against the grant.'
-                  : 'This is the last day on the role itself; pick another to record one against the grant.'
-              }`
-            : roleLastDay || ownDate
-              ? 'Nothing was forfeited: the grant had finished vesting by this day.'
-              : 'Nothing is forfeited while the grant is still vesting. Pick the day you left and the vests after it stop counting.'}
+        {ifLeftToday
+          ? `${
+              forfeited > 0
+                ? 'The grant is still vesting, so this is what leaving today would cost: every vest not yet landed is lost.'
+                : 'The grant has fully vested, so leaving today forfeits nothing.'
+            } ${
+              onSave
+                ? 'Pick the day you left to record it.'
+                : (lockedReason ??
+                  'The day a grant stopped vesting is recorded on the linked offer.')
+            }`
+          : !onSave
+            ? (lockedReason ?? 'The day a grant stopped vesting is recorded on the linked offer.')
+            : forfeited > 0
+              ? `Every vest after this day is dropped from the chart, the schedule and the pay totals. ${
+                  ownDate
+                    ? 'This date is recorded against the grant.'
+                    : 'This is the last day on the role itself; pick another to record one against the grant.'
+                }`
+              : 'Nothing was forfeited: the grant had finished vesting by this day.'}
       </p>
     </div>
   );

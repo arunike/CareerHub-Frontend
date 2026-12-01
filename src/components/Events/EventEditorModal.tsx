@@ -4,9 +4,18 @@ import { Button, Checkbox, Collapse, Col, Form, Input, Row, Select, Space, Typog
 import ModalShell from '../modals/ModalShell';
 import ApplicationSelect from '../inputs/ApplicationSelect';
 import { suggestEventLink, type EventLinkHint } from '../../api/availability';
-import { EnvironmentOutlined, PlusOutlined, VideoCameraOutlined } from '@ant-design/icons';
+import {
+  DeleteOutlined,
+  EnvironmentOutlined,
+  PlusOutlined,
+  VideoCameraOutlined,
+} from '@ant-design/icons';
 import type { FormInstance } from 'antd/es/form';
-import type { EventCategory, RecurrenceRule } from '../../types';
+import type { Event, EventCategory, RecurrenceRule } from '../../types';
+import {
+  confirmEventDeletion,
+  type EventDeleteScope,
+} from '../CalendarView/confirmCalendarDeletion';
 import CategoryBadge from '../display/CategoryBadge';
 import FriendlyTimeInput from '../inputs/FriendlyTimeInput';
 import { TIMEZONE_OPTIONS } from '../../lib/timezones';
@@ -48,6 +57,9 @@ type EventEditorModalProps = {
   // Every day of the event being edited; empty unless it spans days.
   spanDays?: string[];
   onScopeChange?: (scope: SpanEditScope) => void;
+  // The event being edited and how to delete it; the button only shows when both are given.
+  event?: Event | null;
+  onDelete?: (event: Event, scope: EventDeleteScope) => boolean | void | Promise<boolean | void>;
 };
 
 const EventEditorModal = ({
@@ -70,6 +82,8 @@ const EventEditorModal = ({
   onClearRecurrence,
   spanDays,
   onScopeChange,
+  event,
+  onDelete,
 }: EventEditorModalProps) => {
   const isAllDay = Form.useWatch('is_all_day', form);
   const isMultiDay = Form.useWatch('is_multi_day', form);
@@ -129,6 +143,23 @@ const EventEditorModal = ({
       bodyClassName="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6"
       footer={
         <>
+          {editingId && event && onDelete && !event.is_locked ? (
+            <Button
+              danger
+              size="large"
+              icon={<DeleteOutlined />}
+              onClick={() =>
+                confirmEventDeletion(event, async (target, scope) => {
+                  const deleted = await onDelete(target, scope);
+                  if (deleted !== false) onCancel();
+                  return deleted;
+                })
+              }
+              className="w-full sm:mr-auto sm:w-auto"
+            >
+              Delete Event
+            </Button>
+          ) : null}
           <Button size="large" onClick={onCancel} className="w-full sm:w-auto">
             Cancel
           </Button>

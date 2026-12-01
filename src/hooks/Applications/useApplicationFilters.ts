@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
+import { usePersistedYearFilter } from '../usePersistedYearFilter';
 import type React from 'react';
 import type { CareerApplication } from '../../types/application';
 import { getAvailableYears, getCurrentYear } from '../../utils/yearFilter';
-import { usePersistedState } from '../usePersistedState';
 
 // Every filter the list is driven by, plus the counts the empty state reads.
 export const useApplicationFilters = ({
@@ -19,13 +19,9 @@ export const useApplicationFilters = ({
   const [empTypeFilter, setEmpTypeFilter] = useState('ALL');
   const [locationFilter, setLocationFilter] = useState('ALL');
   const [isLockedFilter, setIsLockedFilter] = useState<boolean | undefined>(undefined);
-  const [selectedYear, setSelectedYear] = usePersistedState<number | 'all'>(
+  const [selectedYear, setSelectedYear] = usePersistedYearFilter(
     'applicationsSelectedYear',
-    getCurrentYear(),
-    {
-      serialize: (value) => value.toString(),
-      deserialize: (raw) => (raw === 'all' ? 'all' : parseInt(raw)),
-    }
+    getCurrentYear()
   );
 
   useEffect(() => {
