@@ -313,7 +313,7 @@ alike used to differ by 2–8px, which reads as a rendering fault rather than a 
 
 | Surface                                                                               | Padding                    | Notes                                                                                       |
 | ------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------- |
-| Page shell                                                                            | `p-4 md:p-6 lg:p-7 xl:p-8` | 16 → 32, set once in `Layout`                                                               |
+| Page shell                                                                            | `p-4 md:p-8`               | 16 on a phone, 32 from `md`, set once in `Layout`                                           |
 | Card on the page background (incl. analytics widgets, skeletons standing in for them) | `p-4 sm:p-6`               | 16 → 24                                                                                     |
 | Card header with a rule                                                               | `mb-4 … pb-3`              | 12 under the rule, 16 before the body; omit `mb-4` when the parent already uses `space-y-*` |
 | Panel nested in a card                                                                | `p-4`                      | 16                                                                                          |
