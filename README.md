@@ -173,6 +173,9 @@ One calendar across three pages, with the same header, month/week/day views and 
 
 - **Availability** (`/availability`): a weekly calendar that generates shareable availability text for a chosen range and timezone, as a combined summary or a detailed per-day list, with a copy-all action. Observed holidays and event badges show through.
 - **Public booking links**: several links per account, each configurable, letting someone book a slot without an account.
+- **Event search**: the list view searches name, notes, location, category and the linked application, server-side across every page, debounced 300ms.
+- **Calendar search**: Events and Holidays search their calendar from the month header. Matches list by date and picking one jumps the calendar to that day and opens it. The grid itself is never filtered. The calendar keeps its own term, separate from the list's.
+- **Time off search and total**: the Holidays list filters the open tab on name, tab and date, and the page header counts custom days plus observed days still switched on.
 - **Events** (`/events`): create, edit and delete interview events; set an end time from 15-minute to 3-hour quick durations; link an event to an application; apply the configured default category; pick the display timezone; tag by event type.
 - **Holidays** (`/holidays`): observed holidays and personal time off together, with custom tabs defined in Settings for organising leave beyond the built-in Custom and Observed split, bulk edit that leaves a field unchanged unless you set it, and the option to ignore a specific holiday.
 - **Time-off tracker**: a button beside the calendar arrows opening the year's allowance, accrual and what you have taken for the role on screen. Weekends and observed holidays inside a trip cost no leave, and carried-over days can be given a lapse month.
@@ -185,6 +188,7 @@ One calendar across three pages, with the same header, month/week/day views and 
   the observed tab; with it off, an observed day opens read-only.
 - **An ignored observed holiday leaves the calendar entirely**, so turning one back on happens on the Holidays list, which still lists ignored days. Clicking any observed day opens it, and the Observance switch sits there under Advanced Options.
 - **A day the employer is already closed spends no leave**, so time off booked on a weekend or an observed holiday is shown as such instead of offering the PTO charge, and a trip reads as the leave it spends against the days it was booked for.
+- **Charge to role only offers a job you actually held then.** A role that had ended, or had not started, is greyed out and labelled with the date, and saving is blocked while one is still selected.
 - **Each time off tab decides whether it charges PTO**, set in Settings, on the Holidays list under Advanced Options, or from the popover that hovering a calendar legend chip opens, reached by the dots beside it on a phone. A day in a tab that does not charge drops the PTO controls.
 - **A role can roll its year-end balance into the next year**, off by default and switched on per role in the time off tracker. The carry starts the year after you switch it on, and a role you have left carries nothing. Unused days carry up to an optional ceiling and can lapse in a chosen month.
 - **The leave policy panel carries the unlimited switch**, so a role on unlimited PTO can be put onto a fixed allowance and get rollover without opening its offer. One days field re-labels by mode (`components/Holidays/LeavePolicyFields.tsx`).
@@ -305,6 +309,11 @@ Every page keeps its render in `pages/<Feature>/index.tsx`; its state lives in
 | **PublicBooking**   | —                                                                                                                                                                                                                                                             | `BookingHeaderCard`, `BookingSlotPicker`, `BookingDetailsForm`, `CurrentBookingCard`, `bookingFieldStyles.ts`                                                                                                                                                                                               |
 | **Profile**         | —                                                                                                                                                                                                                                                             | `ProfilePreviewCard`, `ProfileSettingsForm`, `SettingsLoadError`                                                                                                                                                                                                                                            |
 | `components/`            | —                                                                                                                                                                                                                                                             | `Layout` → `SidebarHeader`, `SidebarFooter`, `MobileBottomNav`; `NotificationBell` → `DueSoonSection`, `DeadlineRadarSection`, `UpcomingEventRows`, `notificationDeadlines.ts`; `jobHuntAnalytics/widgetRenderer` → `widgetPrimitives`, `widgetFunnelSections`, `widgetOutcomeSections`, `widgetStatsTypes`; both analytics dashboards → `dashboard/DashboardCards`, `dashboard/DashboardToolbar` |
+
+### Page header
+
+- Every page header is `PageShell` over `PageActionToolbar`: title, an optional record count beside it, a subtitle, then the action and filter rows.
+- The subtitle is a short description of what the page is for. A count goes in `count` and `countLabel`, which render a pill on the title line.
 
 ### Spacing scale
 
