@@ -13,6 +13,7 @@ import { UNTABBED_HOLIDAY_LABEL } from '../../utils/holidayTabColors';
 import { holidayRangeDates } from '../../utils/Holidays/holidayGrouping';
 import { alreadyOffReason, type ObservedDays } from '../../utils/TimeOff/ptoBalance';
 import { chargesAllowance, type PtoTabPolicy } from '../../utils/TimeOff/ptoTabs';
+import { roleCoverageGap, roleIdsRunningOn } from '../../utils/TimeOff/ptoRoleCoverage';
 import {
   holidayKindOf,
   isHolidayViewOnly,
@@ -63,20 +64,6 @@ type CalendarHolidayModalProps = {
   onToggleObservance?: (holiday: Holiday, observed: boolean) => void | Promise<void>;
 };
 
-// Which roles were running on a day: concurrent jobs both spend it.
-const rolesRunningOnIn = (
-  roles: Array<{ id: number; startDate?: string | null; endDate?: string | null }>,
-  date: string | null
-) => {
-  if (!date) return [];
-  return roles
-    .filter(
-      (role) =>
-        (!role.startDate || role.startDate <= date) && (!role.endDate || date <= role.endDate)
-    )
-    .map((role) => role.id);
-};
-
 const ALREADY_OFF_COPY = {
   holiday: 'an observed holiday',
   weekend: 'the weekend',
@@ -101,7 +88,7 @@ const CalendarHolidayModal = ({
   onToggleObservance,
 }: CalendarHolidayModalProps) => {
   const [form] = Form.useForm<CalendarHolidayFormValues>();
-  const rolesRunningOn = (date: string | null) => rolesRunningOnIn(ptoRoles, date);
+  const rolesRunningOn = (date: string | null) => roleIdsRunningOn(ptoRoles, date);
   const countsAsPto = Form.useWatch('counts_as_pto', form);
   const selectedTab = Form.useWatch('tab', form);
   // The tab decides for every day in it, so a day inside one that is off has nothing to choose.
@@ -123,6 +110,23 @@ const CalendarHolidayModal = ({
       ),
     [startDate, endDate, isMultiDay, observedDates]
   );
+  // A job you had already left cannot spend leave, so it greys out and says which date ended it.
+  const roleOptions = useMemo(() => {
+    const days = holidayRangeDates({
+      date: startDate,
+      end_date: endDate,
+      is_multi_day: isMultiDay,
+    });
+    return ptoRoles.map((role) => {
+      const gap = roleCoverageGap(role, days);
+      return {
+        value: role.id,
+        label: gap ? `${role.label} (${gap})` : role.label,
+        disabled: Boolean(gap),
+      };
+    });
+  }, [ptoRoles, startDate, endDate, isMultiDay]);
+
   const groupDays = groupHolidays.length > 1 ? groupHolidays : [];
   // Callers build this array inline, so its identity changes every render; its dates do not.
   const groupSignature = groupHolidays.map((row) => row.date).join(',');
@@ -306,6 +310,18 @@ const CalendarHolidayModal = ({
             name="pto_experience_ids"
             label="Charge to role"
             extra="Filled in from the date. Hold both if two jobs each spend the day."
+            rules={[
+              {
+                validator: (_rule, value: number[] | undefined) => {
+                  const stale = (value ?? []).filter((id) =>
+                    roleOptions.some((option) => option.value === id && option.disabled)
+                  );
+                  return stale.length
+                    ? Promise.reject(new Error('Remove the role that was not held on these dates.'))
+                    : Promise.resolve();
+                },
+              },
+            ]}
           >
             <Select
               mode="multiple"
@@ -314,7 +330,7 @@ const CalendarHolidayModal = ({
               maxTagCount={2}
               maxTagTextLength={22}
               placeholder="Charged to no role"
-              options={ptoRoles.map((role) => ({ label: role.label, value: role.id }))}
+              options={roleOptions}
               onChange={(value: number[]) => {
                 if (value.length === 0) form.setFieldValue('counts_as_pto', false);
               }}
