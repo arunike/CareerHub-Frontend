@@ -3,12 +3,15 @@ import { Button, Card, Col, DatePicker, Grid, Row, Select } from 'antd';
 import { DownOutlined, FilterOutlined, UpOutlined } from '@ant-design/icons';
 import type { Dayjs } from 'dayjs';
 import type { EventCategory } from '../../types';
+import ListSearchInput from '../inputs/ListSearchInput';
 
 const { RangePicker } = DatePicker;
 
 type DateRangeValue = [Dayjs | null, Dayjs | null] | null;
 
 type EventsFilterBarProps = {
+  search: string;
+  onSearchChange: (value: string) => void;
   categoryFilter: number | 'ALL';
   onCategoryFilterChange: (value: number | 'ALL') => void;
   dateRange: DateRangeValue;
@@ -21,6 +24,8 @@ type EventsFilterBarProps = {
 };
 
 const EventsFilterBar = ({
+  search,
+  onSearchChange,
   categoryFilter,
   onCategoryFilterChange,
   dateRange,
@@ -38,6 +43,14 @@ const EventsFilterBar = ({
   if (isMobile) {
     return (
       <Card bodyStyle={{ padding: '16px' }} className="enterprise-filter-bar">
+        {/* Outside the collapsible: finding one event is the reason the bar is open at all. */}
+        <ListSearchInput
+          value={search}
+          onChange={onSearchChange}
+          placeholder="Search name, note, place or company"
+          size="large"
+          className="mb-4"
+        />
         <div className="flex items-center justify-between gap-3">
           <div>
             <div className="text-sm font-semibold text-slate-900 dark:text-ink-50">
@@ -103,6 +116,15 @@ const EventsFilterBar = ({
   return (
     <Card bodyStyle={{ padding: '16px' }} className="enterprise-filter-bar">
       <Row gutter={[16, 16]} align="middle">
+        <Col xs={24}>
+          <ListSearchInput
+            value={search}
+            onChange={onSearchChange}
+            placeholder="Search name, note, place or company"
+            size="large"
+            className="max-w-xl"
+          />
+        </Col>
         <Col xs={24} sm={8} md={6}>
           <Select
             style={{ width: '100%' }}

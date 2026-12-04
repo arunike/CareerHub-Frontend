@@ -34,6 +34,8 @@ type Props = {
   onToggleObserved: () => void;
   // Merged in here rather than sitting in an otherwise empty band under the page title.
   pageControls?: React.ReactNode;
+  // Rides the month line: the legend row below is one scrolling line and has no room.
+  searchControl?: React.ReactNode;
   defaultHolidayColor?: string;
   observedHolidayColor?: string;
   // Advanced Options only: flip whether a whole tab charges the PTO allowance.
@@ -57,6 +59,7 @@ const CalendarHeader = ({
   onToggleCustomHolidayTab,
   onToggleObserved,
   pageControls,
+  searchControl,
   defaultHolidayColor,
   observedHolidayColor,
   ptoTabPolicy,
@@ -186,10 +189,10 @@ const CalendarHeader = ({
   );
 
   return (
-    <div className="mb-4 flex flex-col gap-4 sm:mb-6 xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center xl:gap-x-6 xl:gap-y-3">
+    <div className="mb-4 flex flex-col gap-4 sm:mb-6 xl:grid xl:grid-cols-[minmax(12rem,1fr)_auto] xl:items-center xl:gap-x-6 xl:gap-y-3">
       <div className="flex flex-col gap-3 xl:contents">
-        <div className="flex items-center justify-between gap-2 xl:col-start-1 xl:row-start-1">
-          <h2 className="flex min-w-0 items-center gap-2 text-lg font-semibold text-slate-800 dark:text-ink-50 sm:text-xl">
+        <div className="flex flex-wrap items-center gap-2 xl:col-start-1 xl:row-start-1">
+          <h2 className="mr-auto flex min-w-0 items-center gap-2 text-lg font-semibold text-slate-800 dark:text-ink-50 sm:text-xl">
             <CalendarOutlined className="text-lg text-slate-500 dark:text-ink-400" />
             {headerLabel}
           </h2>
@@ -197,12 +200,18 @@ const CalendarHeader = ({
           <div className="shrink-0 xl:hidden">{navCluster}</div>
         </div>
 
-        {/* Its own full-width row: sharing one with the controls made its length a per-page accident. */}
+        {/* Its own row, shared with the month arrows: stacked under the label nothing aligned. */}
+        <div className="flex items-center gap-3 xl:col-span-2 xl:col-start-1 xl:row-start-2">
+          {searchControl ? <div className="w-full max-w-sm">{searchControl}</div> : null}
+          <div className="ml-auto hidden shrink-0 xl:block">{navCluster}</div>
+        </div>
+
+        {/* Full width: sharing a row with the controls made its length a per-page accident. */}
         <div
           ref={legendRef}
           data-fade-start={legendFadeStart || undefined}
           data-fade-end={legendFadeEnd || undefined}
-          className="calendar-legend-scroll -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 xl:col-span-2 xl:col-start-1 xl:row-start-2"
+          className="calendar-legend-scroll -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 xl:col-span-2 xl:col-start-1 xl:row-start-3"
         >
           {categories.map((category) => {
             const categoryColor = getEventCategoryColor(category);
@@ -316,7 +325,7 @@ const CalendarHeader = ({
       </div>
 
       <div className="flex flex-col gap-2 sm:items-end xl:contents">
-        {/* Every right-hand control on one line, so the row below it is free to run full width. */}
+        {/* Filters and the view switch only; the month arrows ride the search row below. */}
         <div className="calendar-header-controls flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end xl:col-start-2 xl:row-start-1">
           {pageControls}
           <div className="scrollbar-none -mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
@@ -331,7 +340,6 @@ const CalendarHeader = ({
               }))}
             />
           </div>
-          <div className="hidden xl:flex">{navCluster}</div>
         </div>
       </div>
     </div>

@@ -20,7 +20,7 @@ type Props = {
   tabLabel: string;
   selectedYear: number | 'all';
   setSelectedYear: (year: number | 'all') => void;
-  activeTabHolidays: Holiday[];
+  listedHolidays: Holiday[];
   fetchData: () => void;
   onDeleteAll: () => void;
   groupedHolidays: any[];
@@ -44,7 +44,7 @@ type Props = {
 };
 
 const HolidayListCard = ({
-  activeTabHolidays,
+  listedHolidays,
   onDeleteAll,
   groupedHolidays,
   handleBulkDelete,
@@ -77,7 +77,7 @@ const HolidayListCard = ({
         totalCount={sortedHolidays.length}
         onSelectAll={handleSelectAll}
         onCancelSelection={() => setSelectedIds([])}
-        title={`${tabLabel} (${activeTabHolidays.length})`}
+        title={`${tabLabel} (${listedHolidays.length})`}
         bulkActions={
           <>
             <Button onClick={handleBulkEditClick} icon={<EditOutlined />}>
@@ -109,16 +109,16 @@ const HolidayListCard = ({
             />
             <Popconfirm
               title="Delete All?"
-              description={`This will delete every holiday in "${tabLabel}". This cannot be undone.`}
+              description={`This deletes the ${listedHolidays.length} listed under "${tabLabel}". This cannot be undone.`}
               okText="Delete All"
               okType="danger"
               onConfirm={onDeleteAll}
-              disabled={activeTabHolidays.length === 0}
+              disabled={listedHolidays.length === 0}
             >
               <Button
                 className="holiday-delete-all"
                 danger
-                disabled={activeTabHolidays.length === 0}
+                disabled={listedHolidays.length === 0}
                 icon={<DeleteOutlined />}
               >
                 Delete All

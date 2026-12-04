@@ -50,6 +50,9 @@ const Events = () => {
   const [pageSize, setPageSize] = useState(12);
 
   const [categoryFilter, setCategoryFilter] = useState<number | 'ALL'>('ALL');
+  const [listSearch, setListSearch] = useState('');
+  const [debouncedListSearch, setDebouncedListSearch] = useState('');
+  const [calendarSearch, setCalendarSearch] = useState('');
   const [dateRange, setDateRange] = useState<[dayjs.Dayjs | null, dayjs.Dayjs | null] | null>(null);
   const [sortBy, setSortBy] = useState<'date' | 'duration'>('date');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
@@ -106,6 +109,7 @@ const Events = () => {
     pageSize,
     categoryFilter,
     dateRange,
+    search: debouncedListSearch,
     sortBy,
     sortOrder,
     selectedYear,
@@ -113,6 +117,17 @@ const Events = () => {
     setUserTimezone,
     messageApi,
   });
+
+  // 300ms, the same wait the applications filter uses, so typing is not one request per keystroke.
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => setDebouncedListSearch(listSearch.trim()), 300);
+    return () => window.clearTimeout(timeoutId);
+  }, [listSearch]);
+
+  // A narrower result set has fewer pages, so page 9 of the old one does not exist.
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [debouncedListSearch]);
 
   // ?event=<id> opens that event once the list has it, then clears the param.
   useEffect(() => {
@@ -286,7 +301,9 @@ const Events = () => {
       {contextHolder}
       <PageShell
         title="Events"
-        subtitle={`${eventsTotal.toLocaleString()} events`}
+        subtitle="Interviews, deadlines and anything else you want on the calendar."
+        count={eventsTotal}
+        countLabel="events"
         secondaryActions={
           <Button
             className="toolbar-btn"
@@ -341,9 +358,13 @@ const Events = () => {
               onYearChange={handleYearChange}
               availableYears={availableYears}
               extraControls={timezoneControl}
+              search={calendarSearch}
+              onSearchChange={setCalendarSearch}
               listView={
                 <>
                   <EventsFilterBar
+                    search={listSearch}
+                    onSearchChange={setListSearch}
                     categoryFilter={categoryFilter}
                     onCategoryFilterChange={setCategoryFilter}
                     dateRange={dateRange}

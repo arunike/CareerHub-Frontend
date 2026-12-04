@@ -19,6 +19,7 @@ export const useEventsData = ({
   pageSize,
   categoryFilter,
   dateRange,
+  search,
   sortBy,
   sortOrder,
   selectedYear,
@@ -30,6 +31,8 @@ export const useEventsData = ({
   pageSize: number;
   categoryFilter: number | 'ALL';
   dateRange: [dayjs.Dayjs | null, dayjs.Dayjs | null] | null;
+  // Matched server-side so a hit on page 9 still finds its way to page 1.
+  search: string;
   sortBy: 'date' | 'duration';
   sortOrder: 'asc' | 'desc';
   selectedYear: number | 'all';
@@ -65,6 +68,7 @@ export const useEventsData = ({
           page_size: pageSize,
           year: selectedYear,
           category: categoryFilter !== 'ALL' ? categoryFilter : undefined,
+          search: search || undefined,
           start_date: dateRange?.[0]?.format('YYYY-MM-DD'),
           end_date: dateRange?.[1]?.format('YYYY-MM-DD'),
           sort_by: sortBy,
@@ -111,6 +115,7 @@ export const useEventsData = ({
     dateRange,
     messageApi,
     pageSize,
+    search,
     selectedYear,
     setUserTimezone,
     sortBy,

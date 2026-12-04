@@ -12,16 +12,20 @@ import type { Event, EventCategory, Holiday, HolidayTab, UserSettings } from '..
 import { getAvailableYears, getCurrentYear } from '../../utils/yearFilter';
 import { getBrowserTimeZone, normalizeTimeZone } from '../../lib/timezones';
 import { projectHolidaysForYear } from '../../utils/Holidays/holidayYearProjection';
+import { filterHolidaysBySearch } from '../../utils/Holidays/holidaySearch';
 
 export const useHolidayData = ({
   selectedYear,
   activeTab,
+  search,
   sortBy,
   sortOrder,
   messageApi,
 }: {
   selectedYear: number | 'all';
   activeTab: string;
+  // Filtered in the browser: the whole list is already here, unlike the paginated event feed.
+  search: string;
   sortBy: 'date' | 'name';
   sortOrder: 'asc' | 'desc';
   messageApi: MessageInstance;
@@ -89,7 +93,13 @@ export const useHolidayData = ({
     return holidaysForSelectedYear.filter((h) => h.tab === activeTab);
   }, [holidaysForSelectedYear, activeTab, customTabs]);
 
-  const sortedHolidays = [...activeTabHolidays].sort((a, b) => {
+  // Searched after the tab has selected its rows, so a term narrows the tab you are standing in.
+  const visibleTabHolidays = React.useMemo(
+    () => filterHolidaysBySearch(activeTabHolidays, search),
+    [activeTabHolidays, search]
+  );
+
+  const sortedHolidays = [...visibleTabHolidays].sort((a, b) => {
     let comparison = 0;
     if (sortBy === 'date') {
       comparison = dayjs(a.date).diff(dayjs(b.date));
@@ -154,7 +164,7 @@ export const useHolidayData = ({
     defaultEventDuration,
     userTimezone,
     holidaysForSelectedYear,
-    activeTabHolidays,
+    visibleTabHolidays,
     sortedHolidays,
     groupedHolidays,
     availableYears,

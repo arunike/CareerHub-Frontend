@@ -1,13 +1,8 @@
 import { useLoadStatus } from '../../hooks/useLoadStatus';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Button, Input, Select, message } from 'antd';
-import {
-  ApartmentOutlined,
-  BarsOutlined,
-  PlusOutlined,
-  SearchOutlined,
-  TeamOutlined,
-} from '@ant-design/icons';
+import { Button, Select, message } from 'antd';
+import { ApartmentOutlined, BarsOutlined, PlusOutlined, TeamOutlined } from '@ant-design/icons';
+import ListSearchInput from '../../components/inputs/ListSearchInput';
 import SegmentedToggle from '../../components/inputs/SegmentedToggle';
 import {
   deleteContact,
@@ -334,11 +329,9 @@ const ContactsPage = () => {
       </header>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <Input
-          allowClear
-          prefix={<SearchOutlined className="text-slate-400 dark:text-ink-500" />}
+        <ListSearchInput
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={setSearch}
           onPressEnter={focusSearchResult}
           placeholder="Search people, companies, roles, notes, or relationships"
           className="max-w-xl"

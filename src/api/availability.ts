@@ -38,6 +38,7 @@ export const getEventFeed = (params?: {
   page_size?: number;
   year?: number | 'all';
   category?: number | 'ALL';
+  search?: string;
   start_date?: string;
   end_date?: string;
   sort_by?: 'date' | 'duration';

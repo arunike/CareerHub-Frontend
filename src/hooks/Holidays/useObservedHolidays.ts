@@ -13,14 +13,18 @@ import {
   type ObservedHolidayGroup,
 } from '../../components/Holidays/ObservedHolidayCard';
 import { ignoreListAfter } from '../../utils/Holidays/observance';
+import { filterHolidaysBySearch } from '../../utils/Holidays/holidaySearch';
 
 export const useObservedHolidays = ({
   observedHolidays,
+  search,
   userSettings,
   fetchData,
   messageApi,
 }: {
   observedHolidays: Holiday[];
+  // Narrows the tab's own list only; the calendar and the PTO tracker still see every day.
+  search: string;
   userSettings: UserSettings | null;
   fetchData: () => Promise<void> | void;
   messageApi: MessageInstance;
@@ -29,8 +33,8 @@ export const useObservedHolidays = ({
   const [addObservedModalOpen, setAddObservedModalOpen] = useState(false);
   const [isObservedRangeMode, setIsObservedRangeMode] = useState(false);
 
-  const sortedObservedHolidays = [...observedHolidays].sort((a, b) =>
-    dayjs(a.date).diff(dayjs(b.date))
+  const sortedObservedHolidays = [...filterHolidaysBySearch(observedHolidays, search)].sort(
+    (a, b) => dayjs(a.date).diff(dayjs(b.date))
   );
   const groupedObservedHolidays = groupObservedHolidays(sortedObservedHolidays);
 

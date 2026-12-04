@@ -10,6 +10,11 @@ import Modal from '../modals/MobileModal';
 import type { Event, EventCategory, Holiday, HolidayTab } from '../../types';
 import CalendarDetailsPanel from './CalendarDetailsPanel';
 import CalendarHeader from './CalendarHeader';
+import CalendarSearch from './CalendarSearch';
+import {
+  calendarSearchResults,
+  type CalendarSearchResult,
+} from '../../utils/Calendar/calendarSearchResults';
 import type { PtoTabPolicy } from '../../utils/TimeOff/ptoTabs';
 import CalendarMonthView from './CalendarMonthView';
 import type { CalendarDragItem } from './CalendarDayContent';
@@ -47,6 +52,9 @@ interface CalendarViewProps {
   allowObservedTab?: boolean;
   // Merged into the calendar header rather than leaving an empty band under the page title.
   pageControls?: React.ReactNode;
+  // Its own term, never the list's: a filter left on one view must not silently change the other.
+  search?: string;
+  onSearchChange?: (next: string) => void;
   // Given the calendar's own anchor, so a control beside the arrows follows what is on screen.
   navLeading?: (anchorDate: Date) => React.ReactNode;
   // Colour for time off with no tab. Configurable, so it cannot be hardcoded here.
@@ -71,6 +79,8 @@ const CalendarView: React.FC<CalendarViewProps> = ({
   onAddHoliday,
   allowObservedTab = false,
   pageControls,
+  search,
+  onSearchChange,
   navLeading,
   defaultHolidayColor,
   observedHolidayColor,
@@ -230,6 +240,20 @@ const CalendarView: React.FC<CalendarViewProps> = ({
     setAnchorDate(day);
   };
 
+  // Apple's behaviour: the grid keeps every day, and picking a result goes to the one you meant.
+  const searchResults = React.useMemo(
+    () => calendarSearchResults(events, customHolidays, observedHolidays, search ?? ''),
+    [events, customHolidays, observedHolidays, search]
+  );
+
+  const handleSearchSelect = (result: CalendarSearchResult) => {
+    const day = parseCalendarDate(result.date);
+    setSelectedDate(day);
+    setAnchorDate(day);
+    if (result.kind === 'event') onEventSelect?.(result.event, day);
+    else onHolidaySelect?.(result.holiday);
+  };
+
   const handleViewModeChange = (nextViewMode: CalendarViewMode) => {
     setViewMode(nextViewMode);
     setAnchorDate(selectedDate);
@@ -358,6 +382,16 @@ const CalendarView: React.FC<CalendarViewProps> = ({
     <div>
       <CalendarHeader
         pageControls={pageControls}
+        searchControl={
+          onSearchChange ? (
+            <CalendarSearch
+              value={search ?? ''}
+              onChange={onSearchChange}
+              results={searchResults}
+              onSelect={handleSearchSelect}
+            />
+          ) : null
+        }
         navLeading={navLeading?.(anchorDate)}
         defaultHolidayColor={defaultHolidayColor}
         observedHolidayColor={observedHolidayColor}

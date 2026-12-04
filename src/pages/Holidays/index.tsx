@@ -36,6 +36,8 @@ import { PageState } from '../../components/feedback/PageState';
 import { useLocation, useNavigate } from 'react-router-dom';
 import ObservedHolidayTabPanel from '../../components/Holidays/ObservedHolidayTabPanel';
 import { holidayRunMembers } from '../../utils/Holidays/holidayGrouping';
+import { holidayDayTotal } from '../../utils/Holidays/holidayTotals';
+import ListSearchInput from '../../components/inputs/ListSearchInput';
 
 const { Text } = Typography;
 
@@ -50,6 +52,8 @@ const Holidays = () => {
   const ptoRoles = usePtoRoles();
 
   const [activeTab, setActiveTab] = useState('custom');
+  const [listSearch, setListSearch] = useState('');
+  const [calendarSearch, setCalendarSearch] = useState('');
 
   const [isAdvancedMode, setIsAdvancedMode] = useState(false);
 
@@ -88,12 +92,19 @@ const Holidays = () => {
     defaultEventDuration,
     userTimezone,
     holidaysForSelectedYear,
-    activeTabHolidays,
+    visibleTabHolidays,
     sortedHolidays,
     groupedHolidays,
     availableYears,
     hasLoadedData,
-  } = useHolidayData({ selectedYear, activeTab, sortBy, sortOrder, messageApi });
+  } = useHolidayData({
+    selectedYear,
+    activeTab,
+    search: listSearch,
+    sortBy,
+    sortOrder,
+    messageApi,
+  });
 
   const handleYearChange = (year: number | 'all') => {
     setSelectedYear(year);
@@ -111,7 +122,13 @@ const Holidays = () => {
     handleDeleteObservedRange,
     handleToggleObservedHoliday,
     handleRenameObservedHoliday,
-  } = useObservedHolidays({ observedHolidays, userSettings, fetchData, messageApi });
+  } = useObservedHolidays({
+    observedHolidays,
+    search: listSearch,
+    userSettings,
+    fetchData,
+    messageApi,
+  });
 
   const {
     pendingCalendarHoliday,
@@ -245,7 +262,7 @@ const Holidays = () => {
       <HolidayListCard
         onDeleteAll={async () => {
           try {
-            await Promise.all(activeTabHolidays.map((h) => deleteHoliday(h.id)));
+            await Promise.all(visibleTabHolidays.map((h) => deleteHoliday(h.id)));
             messageApi.success('All time off deleted');
             fetchData();
           } catch {
@@ -255,7 +272,7 @@ const Holidays = () => {
         tabLabel={tabLabel}
         selectedYear={selectedYear}
         setSelectedYear={setSelectedYear}
-        activeTabHolidays={activeTabHolidays}
+        listedHolidays={visibleTabHolidays}
         fetchData={fetchData}
         groupedHolidays={groupedHolidays}
         handleBulkDelete={handleBulkDelete}
@@ -345,6 +362,8 @@ const Holidays = () => {
       <PageShell
         title="Holidays"
         subtitle="Manage personal time off and observed holidays."
+        count={holidayDayTotal(holidaysForSelectedYear, observedHolidays)}
+        countLabel="days off"
         onExport={handleExportWrapper}
         exportFilename="holidays"
         onImport={() => setShowImport(true)}
@@ -364,17 +383,28 @@ const Holidays = () => {
             selectedYear={selectedYear}
             onYearChange={handleYearChange}
             availableYears={availableYears}
+            search={calendarSearch}
+            onSearchChange={setCalendarSearch}
             listView={
-              <Tabs
-                className="holiday-manager-tabs"
-                activeKey={activeTab}
-                onChange={(key) => {
-                  setActiveTab(key);
-                  setSelectedIds([]);
-                }}
-                items={items}
-                type="card"
-              />
+              <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+                <ListSearchInput
+                  value={listSearch}
+                  onChange={setListSearch}
+                  placeholder="Search time off and observed holidays"
+                  size="large"
+                  className="max-w-xl"
+                />
+                <Tabs
+                  className="holiday-manager-tabs"
+                  activeKey={activeTab}
+                  onChange={(key) => {
+                    setActiveTab(key);
+                    setSelectedIds([]);
+                  }}
+                  items={items}
+                  type="card"
+                />
+              </Space>
             }
             navLeading={(anchorDate) => (
               <TimeOffTracker
