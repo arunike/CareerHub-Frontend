@@ -386,7 +386,9 @@ const Documents: React.FC = () => {
   return (
     <PageShell
       title="Document Vault"
-      subtitle={`${documentsTotal.toLocaleString()} documents`}
+      subtitle="Resumes, cover letters and portfolios, each with its version history."
+      count={documentsTotal}
+      countLabel="documents"
       selectedYear={selectedYear}
       onYearChange={handleYearChange}
       availableYears={availableYears}

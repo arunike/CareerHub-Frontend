@@ -28,7 +28,9 @@ const ApplicationsToolbar = ({
   <div style={{ marginBottom: 24 }}>
     <PageActionToolbar
       title={<span className="whitespace-nowrap">Job Applications</span>}
-      subtitle={`${applicationsTotal.toLocaleString()} applications tracked`}
+      subtitle="Every role you applied to, and the stage each one has reached."
+      count={applicationsTotal}
+      countLabel="applications"
       singleRowDesktop
       selectedYear={selectedYear}
       onYearChange={handleYearChange}

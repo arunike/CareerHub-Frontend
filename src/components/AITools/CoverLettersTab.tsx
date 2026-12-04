@@ -219,7 +219,9 @@ const CoverLettersTab: React.FC = () => {
       <div style={{ marginBottom: 24 }}>
         <PageActionToolbar
           title="Cover Letters"
-          subtitle={`${letters.length} cover letter${letters.length !== 1 ? 's' : ''} saved`}
+          subtitle="Letters drafted against a saved job posting, kept for reuse."
+          count={letters.length}
+          countLabel="cover letters"
           onDeleteAll={letters.length > 0 ? handleDeleteAll : undefined}
           deleteAllConfirmTitle="Clear All Cover Letters?"
           deleteAllConfirmDescription="Locked letters will be preserved. This cannot be undone."

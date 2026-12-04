@@ -240,7 +240,9 @@ const NegotiationResultsTab: React.FC = () => {
       <div style={{ marginBottom: 24 }}>
         <PageActionToolbar
           title="Negotiation Results"
-          subtitle={`${results.length} result${results.length !== 1 ? 's' : ''} saved`}
+          subtitle="A counter-ask, your leverage and what to watch for, saved per offer."
+          count={results.length}
+          countLabel="negotiation results"
           onDeleteAll={results.length > 0 ? handleDeleteAll : undefined}
           deleteAllConfirmTitle="Clear All Negotiation Results?"
           deleteAllConfirmDescription="Locked results will be preserved. This cannot be undone."

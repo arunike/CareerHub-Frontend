@@ -16,6 +16,10 @@ import { useExport } from './ExportButton';
 interface PageActionToolbarProps {
   title: React.ReactNode;
   subtitle?: React.ReactNode;
+  // A count rides the title line, because the subtitle has to say what the page is for.
+  count?: number;
+  // Names what is being counted, for a screen reader that cannot see the title beside it.
+  countLabel?: string;
   selectedYear?: number | 'all';
   onYearChange?: (year: number | 'all') => void;
   availableYears?: number[];
@@ -48,6 +52,8 @@ interface PageActionToolbarProps {
 const PageActionToolbar: React.FC<PageActionToolbarProps> = ({
   title,
   subtitle,
+  count,
+  countLabel,
   selectedYear,
   onYearChange,
   availableYears = [],
@@ -74,6 +80,15 @@ const PageActionToolbar: React.FC<PageActionToolbarProps> = ({
 }) => {
   const screens = Grid.useBreakpoint();
   const isMobile = !screens.md;
+
+  const countNode =
+    typeof count === 'number' ? (
+      <span className="ml-2.5 inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 align-middle text-xs font-semibold leading-5 tracking-normal tabular-nums text-slate-600 dark:border-white/[0.08] dark:bg-ink-900 dark:text-ink-200">
+        <span aria-hidden="true">{count.toLocaleString()}</span>
+        {/* The number alone is read out of context, so the noun goes to a screen reader. */}
+        <span className="sr-only">{`${count.toLocaleString()} ${countLabel ?? 'items'}`}</span>
+      </span>
+    ) : null;
 
   const yearFilterNode =
     typeof selectedYear !== 'undefined' && onYearChange ? (
@@ -179,6 +194,7 @@ const PageActionToolbar: React.FC<PageActionToolbarProps> = ({
         {/* Rides the title line; its own row stranded it at half width or added a bar of chrome. */}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
+            {/* The count flows with the title text, or it floats mid-air beside a wrapped one. */}
             <Typography.Title
               level={1}
               className="text-balance"
@@ -191,6 +207,7 @@ const PageActionToolbar: React.FC<PageActionToolbarProps> = ({
               }}
             >
               {title}
+              {countNode}
             </Typography.Title>
             {subtitle ? (
               <Typography.Text
@@ -243,6 +260,7 @@ const PageActionToolbar: React.FC<PageActionToolbarProps> = ({
               }}
             >
               {title}
+              {countNode}
             </Typography.Title>
             {subtitle ? (
               <Typography.Text

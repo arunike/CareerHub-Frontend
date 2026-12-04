@@ -244,7 +244,9 @@ const JDReportsListPage: React.FC = () => {
     <PageShell
       above={<IntelligenceSectionPicker value="jd-reports" />}
       title="Analysis Reports"
-      subtitle={`${reports.length} report${reports.length !== 1 ? 's' : ''} saved from your AI matching sessions.`}
+      subtitle="How your profile scores against a job description, kept per run."
+      count={reports.length}
+      countLabel="reports"
       onDeleteAll={reports.length > 0 ? handleClearAll : undefined}
       deleteAllLabel="Clear All"
       deleteAllConfirmTitle="Clear All Reports?"
