@@ -246,6 +246,12 @@ textarea::placeholder {
   background-color: rgba(255, 255, 255, 0.9) !important;
 }
 
+/* A prefix nests the real input inside the wrapper, so the wash above would paint over itself. */
+.ant-input-affix-wrapper > input.ant-input,
+[data-theme='dark'] .ant-input-affix-wrapper > input.ant-input {
+  background-color: transparent !important;
+}
+
 .ant-input:hover,
 .ant-input-affix-wrapper:hover,
 .ant-select:not(.ant-select-disabled):hover .ant-select-selector,
