@@ -2,7 +2,6 @@ import { SECTION_LABEL_CLASS } from '../inputs/formControls';
 import { Tooltip } from 'antd';
 import DeferralScheduleFields from './DeferralScheduleFields';
 import type { DeferralPlan } from '../../utils/Income/deferralSchedule';
-import { InfoCircleOutlined } from '@ant-design/icons';
 import type { RetirementSummary } from '../../utils/Income/retirement';
 import { Button, Select } from 'antd';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
@@ -26,6 +25,7 @@ import {
   type DeferralBase,
 } from '../../utils/Income/tax/ledger';
 import { INCOME_TOOLTIPS } from '../../content/tooltips';
+import CrispInfoIcon from '../feedback/CrispInfoIcon';
 
 const DEFERRAL_BASE_ORDER: DeferralBase[] = ['ALL', 'NO_ALLOWANCES', 'SALARY_ONLY'];
 
@@ -72,7 +72,7 @@ const Row = ({
       {label}
       {hint ? (
         <Tooltip title={hint}>
-          <InfoCircleOutlined className="text-[11px] text-slate-500 dark:text-ink-400" />
+          <CrispInfoIcon className="text-slate-500 dark:text-ink-400" />
         </Tooltip>
       ) : null}
     </span>
@@ -106,7 +106,7 @@ const Field = ({
       {label}
       {hint ? (
         <Tooltip title={hint}>
-          <InfoCircleOutlined className="text-slate-400 dark:text-ink-500" />
+          <CrispInfoIcon className="text-slate-400 dark:text-ink-500" />
         </Tooltip>
       ) : null}
     </span>
@@ -235,7 +235,7 @@ export const RetirementForm = ({
           <span className="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-ink-200">
             Toward the {taxYear} limit
             <Tooltip title={INCOME_TOOLTIPS.deferralLimit}>
-              <InfoCircleOutlined className="text-slate-400 dark:text-ink-500" />
+              <CrispInfoIcon className="text-slate-400 dark:text-ink-500" />
             </Tooltip>
           </span>
           <span className="text-xs tabular-nums text-slate-500 dark:text-ink-400">

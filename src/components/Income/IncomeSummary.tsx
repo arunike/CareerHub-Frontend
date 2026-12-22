@@ -1,6 +1,6 @@
 import { SECTION_LABEL_CLASS } from '../inputs/formControls';
 import { Select, Tooltip } from 'antd';
-import { InfoCircleOutlined, WarningOutlined } from '@ant-design/icons';
+import { WarningOutlined } from '@ant-design/icons';
 import { describeSalaryBasis, type SalaryBasis } from '../../utils/Income/salaryBasis';
 import { describeRaiseCoverage, type RaiseCoverage } from '../../utils/Income/raiseCoverage';
 import type { GrossPinDrift } from '../../utils/Income/grossPinDrift';
@@ -11,6 +11,7 @@ import type { IncomeSource } from '../../utils/Income/incomeSources';
 import { formatPayDate } from '../../utils/Income/paySchedule';
 import { useMoney } from './amountPrivacy';
 import { INCOME_TOOLTIPS } from '../../content/tooltips';
+import CrispInfoIcon from '../feedback/CrispInfoIcon';
 
 interface RoleOption {
   label: string;
@@ -128,7 +129,7 @@ export const IncomeSummary = ({
             <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-ink-500">
               Role
               <Tooltip title={INCOME_TOOLTIPS.rolesListed}>
-                <InfoCircleOutlined className="text-slate-500 dark:text-ink-400" />
+                <CrispInfoIcon className="text-slate-500 dark:text-ink-400" />
               </Tooltip>
             </span>
             <Select

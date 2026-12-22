@@ -1,6 +1,6 @@
 import { SECTION_LABEL_CLASS } from '../inputs/formControls';
 import { Button, DatePicker, InputNumber, Select, Switch, Tooltip } from 'antd';
-import { DeleteOutlined, InfoCircleOutlined, PlusOutlined } from '@ant-design/icons';
+import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import type { IncomeEvent } from '../../utils/Income/tax/ledger';
 import type { PayPeriod } from '../../utils/Income/paySchedule';
@@ -8,6 +8,7 @@ import { formatPayDate } from '../../utils/Income/paySchedule';
 import MoneyInput from './MoneyInput';
 import { fieldWidthStyle } from '../../utils/Income/numberField';
 import { useMoney } from './amountPrivacy';
+import CrispInfoIcon from '../feedback/CrispInfoIcon';
 
 export interface VestingTerms {
   totalGrant: number;
@@ -57,7 +58,7 @@ const Field = ({
       {label}
       {hint ? (
         <Tooltip title={hint}>
-          <InfoCircleOutlined className="text-slate-400 dark:text-ink-500" />
+          <CrispInfoIcon className="text-slate-400 dark:text-ink-500" />
         </Tooltip>
       ) : null}
     </span>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
+import { PlusOutlined } from '@ant-design/icons';
 import { usePersistedYearFilter } from '../../hooks/usePersistedYearFilter';
 import { Tabs, Space, Form, Input, Switch, Typography, message } from 'antd';
 import Modal from '../../components/modals/MobileModal';
@@ -105,6 +106,13 @@ const Holidays = () => {
     sortOrder,
     messageApi,
   });
+
+  const addHolidayTarget = () => {
+    const openTab = contentView === 'list' ? customTabs.find((tab) => tab.id === activeTab) : null;
+    return openTab
+      ? { tab: openTab.id, label: openTab.name }
+      : { tab: null, label: UNTABBED_HOLIDAY_LABEL };
+  };
 
   const handleYearChange = (year: number | 'all') => {
     setSelectedYear(year);
@@ -367,6 +375,9 @@ const Holidays = () => {
         onExport={handleExportWrapper}
         exportFilename="holidays"
         onImport={() => setShowImport(true)}
+        onPrimaryAction={() => handleCalendarHolidayAdd(new Date(), addHolidayTarget())}
+        primaryActionLabel="Add Time Off"
+        primaryActionIcon={<PlusOutlined />}
       >
         {loadError && !hasLoadedData ? (
           <PageState

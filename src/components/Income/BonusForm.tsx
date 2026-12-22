@@ -1,6 +1,6 @@
 import { SECTION_LABEL_CLASS } from '../inputs/formControls';
 import { AutoComplete, Button, DatePicker, Select, Switch, Tooltip } from 'antd';
-import { DeleteOutlined, InfoCircleOutlined, PlusOutlined } from '@ant-design/icons';
+import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import type { IncomeEvent } from '../../utils/Income/tax/ledger';
 import type { PayPeriod } from '../../utils/Income/paySchedule';
@@ -24,6 +24,7 @@ import MoneyInput from './MoneyInput';
 import PercentInput from './PercentInput';
 import { useMoney } from './amountPrivacy';
 import { INCOME_TOOLTIPS } from '../../content/tooltips';
+import CrispInfoIcon from '../feedback/CrispInfoIcon';
 
 interface Props {
   includeBonus: boolean;
@@ -67,7 +68,7 @@ const Field = ({
       {label}
       {hint ? (
         <Tooltip title={hint}>
-          <InfoCircleOutlined className="text-slate-400 dark:text-ink-500" />
+          <CrispInfoIcon className="text-slate-400 dark:text-ink-500" />
         </Tooltip>
       ) : null}
     </span>
@@ -216,7 +217,7 @@ export const BonusForm = ({
               <span className="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-ink-200">
                 Performance year
                 <Tooltip title={INCOME_TOOLTIPS.bonusEarnedYear}>
-                  <InfoCircleOutlined className="text-slate-400 dark:text-ink-500" />
+                  <CrispInfoIcon className="text-slate-400 dark:text-ink-500" />
                 </Tooltip>
               </span>
               <Select
@@ -236,7 +237,7 @@ export const BonusForm = ({
               <span className="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-ink-200">
                 Prorate for time worked
                 <Tooltip title={INCOME_TOOLTIPS.bonusProration}>
-                  <InfoCircleOutlined className="text-slate-400 dark:text-ink-500" />
+                  <CrispInfoIcon className="text-slate-400 dark:text-ink-500" />
                 </Tooltip>
               </span>
               <Switch size="small" checked={prorated} onChange={onProratedChange} />

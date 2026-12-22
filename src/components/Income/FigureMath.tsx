@@ -1,8 +1,8 @@
 import { Fragment } from 'react';
 import { Popover } from 'antd';
-import { InfoCircleOutlined } from '@ant-design/icons';
 import type { MathBreakdown, MathStep } from '../../utils/Income/mathBreakdown';
 import { useMoney } from './amountPrivacy';
+import CrispInfoIcon from '../feedback/CrispInfoIcon';
 
 const OPERATOR: Record<string, string> = { plus: '+', minus: '−', times: '×' };
 
@@ -125,7 +125,7 @@ const FigureMath = ({
         aria-label={`How ${label.toLowerCase()} is worked out`}
         className="inline-flex h-4 w-4 items-center justify-center rounded-full text-slate-500 dark:text-ink-400 transition-colors hover:text-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
       >
-        <InfoCircleOutlined />
+        <CrispInfoIcon />
       </button>
     </Popover>
   );

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Form, Input, Segmented, Select, Tooltip, message } from 'antd';
-import { QuestionCircleOutlined } from '@ant-design/icons';
 import type { SelectProps } from 'antd';
 import Modal from '../modals/MobileModal';
 import {
@@ -12,6 +11,7 @@ import type { ApplicationContact, ContactRelationship, ContactRelationshipKind }
 import { SCROLL_TO_FIRST_ERROR } from '../../constants/formDefaults';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { CONTACT_RELATIONSHIP_OPTIONS } from './contactOptions';
+import CrispInfoIcon from '../feedback/CrispInfoIcon';
 
 const DIRECTION_HELP =
   'Relationships have a direction. The person in "To" is the one who holds the role: ' +
@@ -174,7 +174,7 @@ const RelationshipEditorModal = ({
               ? `Add a connection for ${sourceContact.name}`
               : 'Add relationship'}
           <Tooltip title={DIRECTION_HELP}>
-            <QuestionCircleOutlined className="text-sm text-slate-400 dark:text-ink-500" />
+            <CrispInfoIcon className="text-slate-400 dark:text-ink-500" />
           </Tooltip>
         </span>
       }

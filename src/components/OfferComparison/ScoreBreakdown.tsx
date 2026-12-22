@@ -1,8 +1,8 @@
 import clsx from 'clsx';
 import { Tooltip } from 'antd';
-import { InfoCircleOutlined } from '@ant-design/icons';
 import { LINE_NOTE } from '../../utils/OfferComparison/decisionScoreLines';
 import type { DecisionRow } from '../../utils/OfferComparison/decisionScoring';
+import CrispInfoIcon from '../feedback/CrispInfoIcon';
 
 // With nothing skipped there is no second step, so numbering the first one invents a sequence.
 export const stepOneHeading = (hasSkipped: boolean) =>
@@ -94,7 +94,7 @@ export const ScoreBreakdownContent = ({
                                 {label}
                                 {note && (
                                   <Tooltip title={note}>
-                                    <InfoCircleOutlined className="ml-1 text-[10px] text-slate-400 dark:text-ink-500" />
+                                    <CrispInfoIcon className="ml-1 text-slate-400 dark:text-ink-500" />
                                   </Tooltip>
                                 )}
                               </dt>

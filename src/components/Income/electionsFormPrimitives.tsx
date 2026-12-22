@@ -1,6 +1,6 @@
 import { SECTION_LABEL_CLASS } from '../inputs/formControls';
 import { Tooltip } from 'antd';
-import { InfoCircleOutlined } from '@ant-design/icons';
+import CrispInfoIcon from '../feedback/CrispInfoIcon';
 
 export const CADENCE_OPTIONS = [
   { value: 52, label: 'Weekly (52)' },
@@ -37,7 +37,7 @@ export const Field = ({
       {label}
       {hint ? (
         <Tooltip title={hint}>
-          <InfoCircleOutlined className="text-slate-400 dark:text-ink-500" />
+          <CrispInfoIcon className="text-slate-400 dark:text-ink-500" />
         </Tooltip>
       ) : null}
     </span>

@@ -1,13 +1,7 @@
 import { SECTION_LABEL_CLASS } from '../inputs/formControls';
 import { useState } from 'react';
 import { Button, Space, Tag, Tooltip } from 'antd';
-import {
-  AimOutlined,
-  EditOutlined,
-  InfoCircleOutlined,
-  LeftOutlined,
-  RightOutlined,
-} from '@ant-design/icons';
+import { AimOutlined, EditOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons';
 import { mostRecentPaidRow, type EffectiveRow } from '../../utils/Income/effectiveRows';
 import {
   resolveCustomDeductions,
@@ -23,6 +17,7 @@ import { scheduledPosition } from '../../utils/Income/paycheckPosition';
 import { useMoney } from './amountPrivacy';
 import PaycheckAdjustModal from './PaycheckAdjustModal';
 import { INCOME_TOOLTIPS } from '../../content/tooltips';
+import CrispInfoIcon from '../feedback/CrispInfoIcon';
 
 interface Props {
   row: EffectiveRow;
@@ -159,7 +154,7 @@ const Row = ({
         <span className="truncate">{label}</span>
         {hint ? (
           <Tooltip title={hint}>
-            <InfoCircleOutlined className="shrink-0 text-[11px] text-slate-500 dark:text-ink-400" />
+            <CrispInfoIcon className="shrink-0 text-slate-500 dark:text-ink-400" />
           </Tooltip>
         ) : null}
         {balanced ? (
@@ -477,7 +472,7 @@ export const PaycheckWaterfall = ({
             <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
             <span className={SECTION_LABEL_CLASS}>Paid by your employer</span>
             <Tooltip title={INCOME_TOOLTIPS.employerMatchNotTakeHome}>
-              <InfoCircleOutlined className="text-[11px] text-slate-500 dark:text-ink-400" />
+              <CrispInfoIcon className="text-slate-500 dark:text-ink-400" />
             </Tooltip>
           </div>
           <div className="mt-1.5 flex items-baseline justify-between gap-3">
