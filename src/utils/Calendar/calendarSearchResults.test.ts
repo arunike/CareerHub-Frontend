@@ -52,10 +52,10 @@ describe('calendarSearchResults', () => {
 
   it('searches events and both kinds of holiday together, oldest first', () => {
     const found = calendarSearchResults(
-      [event({ id: 1, name: 'Review break', date: '2026-12-10' })],
-      [holiday({ id: 2, description: 'Summer break', date: '2026-07-01' })],
-      [holiday({ id: 3, description: 'Winter break', date: '2026-12-25' })],
-      'break'
+      [event({ id: 1, name: 'Closure A', date: '2026-12-10' })],
+      [holiday({ id: 2, description: 'Closure B', date: '2026-07-01' })],
+      [holiday({ id: 3, description: 'Closure C', date: '2026-12-25' })],
+      'closure'
     );
 
     expect(found.map((row) => row.date)).toEqual(['2026-07-01', '2026-12-10', '2026-12-25']);
@@ -65,8 +65,8 @@ describe('calendarSearchResults', () => {
     const found = calendarSearchResults(
       [],
       [],
-      [holiday({ id: 4, description: 'Winter break', is_ignored: true })],
-      'winter'
+      [holiday({ id: 4, description: 'Closure D', is_ignored: true })],
+      'closure'
     );
 
     expect(found).toEqual([]);
@@ -82,12 +82,7 @@ describe('calendarSearchResults', () => {
 
     expect(match.detail).toBe('09:00 to 10:00 · Mountain View, CA, United States');
 
-    const [off] = calendarSearchResults(
-      [],
-      [holiday({ description: 'Summer break' })],
-      [],
-      'summer'
-    );
+    const [off] = calendarSearchResults([], [holiday({ description: 'Closure B' })], [], 'closure');
 
     expect(off.detail).toBe('Time off');
   });

@@ -2,7 +2,12 @@ import { useState } from 'react';
 import dayjs from 'dayjs';
 import { Button, DatePicker } from 'antd';
 import { fmtMoney } from '../../utils/Experience/compensationBreakdownFormat';
-import { leavingOutcome, type EquityVestingPlan } from '../../utils/Experience/equityVesting';
+import {
+  atLatestPrice,
+  isRepriced,
+  leavingOutcome,
+  type EquityVestingPlan,
+} from '../../utils/Experience/equityVesting';
 
 const dateLabel = (iso: string) => dayjs(iso).format('MMM D, YYYY');
 
@@ -13,7 +18,18 @@ const grantShare = (value: number, total: number) =>
 // A plain button in a modal body is outside the global 44px floor.
 const TEXT_BUTTON = 'min-h-11 !px-1.5 text-[11px] font-semibold lg:min-h-0';
 
-const Figure = ({ label, value, tone }: { label: string; value: string; tone?: string }) => (
+const Figure = ({
+  label,
+  value,
+  atGrant,
+  tone,
+}: {
+  label: string;
+  value: string;
+  // The grant-price figure, kept beside the repriced one so a grant that shrank is still legible.
+  atGrant?: string;
+  tone?: string;
+}) => (
   <div className="min-w-0">
     <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 dark:text-ink-500">
       {label}
@@ -21,6 +37,11 @@ const Figure = ({ label, value, tone }: { label: string; value: string; tone?: s
     <div className={`text-lg font-bold tabular-nums ${tone ?? 'text-gray-900 dark:text-ink-50'}`}>
       {value}
     </div>
+    {atGrant ? (
+      <div className="text-[11px] tabular-nums text-slate-400 dark:text-ink-500">
+        {atGrant} at grant
+      </div>
+    ) : null}
   </div>
 );
 
@@ -40,7 +61,10 @@ export const GrantForfeiture = ({
   lockedReason?: string;
 }) => {
   const [saving, setSaving] = useState(false);
-  const { ifLeftToday, kept, forfeited, forfeitedVests } = leavingOutcome(plan);
+  const { ifLeftToday, kept, forfeited, forfeitedVests, keptNow, forfeitedNow } =
+    leavingOutcome(plan);
+  // Only worth a second line when the price actually moved the figure.
+  const repriced = isRepriced(plan);
 
   const save = async (stoppedOn: string | null) => {
     if (!onSave) return;
@@ -91,10 +115,15 @@ export const GrantForfeiture = ({
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <Figure label={ifLeftToday ? 'Kept if you left today' : 'Kept'} value={fmtMoney(kept)} />
+        <Figure
+          label={ifLeftToday ? 'Kept if you left today' : 'Kept'}
+          value={fmtMoney(keptNow)}
+          atGrant={repriced && kept > 0 ? fmtMoney(kept) : undefined}
+        />
         <Figure
           label={ifLeftToday ? 'Forfeited if you left today' : 'Forfeited'}
-          value={fmtMoney(forfeited)}
+          value={fmtMoney(forfeitedNow)}
+          atGrant={repriced && forfeited > 0 ? fmtMoney(forfeited) : undefined}
           tone={forfeited > 0 ? 'text-amber-700 dark:text-amber-300' : undefined}
         />
       </div>
@@ -114,7 +143,7 @@ export const GrantForfeiture = ({
                   {grantShare(vest.value, plan.totalGrant)}
                 </span>
                 <span className="font-semibold tabular-nums text-slate-500 line-through dark:text-ink-400">
-                  {fmtMoney(vest.value)}
+                  {fmtMoney(atLatestPrice(plan, vest.value))}
                 </span>
               </span>
             </div>

@@ -243,22 +243,25 @@ export const buildEquityVesting = (
 export const retainedGrant = (plan: EquityVestingPlan) =>
   Math.max(0, plan.totalGrant - plan.forfeited);
 
+// Shares lost today go at today's price, not the price they were granted at.
+export const atLatestPrice = (plan: EquityVestingPlan, value: number) =>
+  plan.currentPrice == null ? value : value * plan.priceRatio;
+
 // With no stop date, the question is what leaving today would cost, so every unvested vest is at risk.
 export const leavingOutcome = (plan: EquityVestingPlan) => {
-  if (plan.lastDay) {
-    return {
-      ifLeftToday: false,
-      kept: retainedGrant(plan),
-      forfeited: plan.forfeited,
-      forfeitedVests: plan.forfeitedVests,
-    };
-  }
-  const atRisk = plan.vests.filter((vest) => !vest.vested);
+  const kept = plan.lastDay ? retainedGrant(plan) : plan.vestedToDate;
+  const atRisk = plan.lastDay ? plan.forfeitedVests : plan.vests.filter((vest) => !vest.vested);
+  const forfeited = plan.lastDay
+    ? plan.forfeited
+    : atRisk.reduce((sum, vest) => sum + vest.value, 0);
   return {
-    ifLeftToday: true,
-    kept: plan.vestedToDate,
-    forfeited: atRisk.reduce((sum, vest) => sum + vest.value, 0),
+    ifLeftToday: !plan.lastDay,
+    kept,
+    forfeited,
     forfeitedVests: atRisk,
+    // The same pair at the latest price, so no caller multiplies the ratio itself.
+    keptNow: atLatestPrice(plan, kept),
+    forfeitedNow: atLatestPrice(plan, forfeited),
   };
 };
 

@@ -306,6 +306,41 @@ describe('leavingOutcome', () => {
     expect(leavingOutcome(plan)).toMatchObject({ kept: 62500, forfeited: 137500 });
   });
 
+  it('prices what is forfeited at the latest price, not at the grant price', () => {
+    // A grant whose price has fallen: 1600 shares at 125 when granted, 100 now.
+    const fallen = buildEquityVesting(
+      grant({ equity_grant_price: 125, equity_current_price: 100 }),
+      GRANT_DATE,
+      TODAY
+    ).plan!;
+
+    expect(fallen.priceRatio).toBeCloseTo(0.8, 10);
+    expect(leavingOutcome(fallen)).toMatchObject({
+      kept: 62500,
+      forfeited: 137500,
+      keptNow: 50000,
+      forfeitedNow: 110000,
+    });
+  });
+
+  it('prices a grant that grew the same way', () => {
+    const grown = buildEquityVesting(
+      grant({ equity_grant_price: 125, equity_current_price: 137.5 }),
+      GRANT_DATE,
+      TODAY
+    ).plan!;
+
+    expect(leavingOutcome(grown)).toMatchObject({ forfeited: 137500, forfeitedNow: 151250 });
+  });
+
+  it('leaves the figures alone when no current price is recorded', () => {
+    const unpriced = buildEquityVesting(grant(), GRANT_DATE, TODAY).plan!;
+    const outcome = leavingOutcome(unpriced);
+
+    expect(outcome.keptNow).toBe(outcome.kept);
+    expect(outcome.forfeitedNow).toBe(outcome.forfeited);
+  });
+
   it('reads the recorded stop date once there is one', () => {
     const plan = buildEquityVesting(grant(), GRANT_DATE, TODAY, {}, {}, '2026-11-01').plan!;
     expect(leavingOutcome(plan)).toMatchObject({
